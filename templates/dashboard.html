@@ -335,6 +335,98 @@
     .empty-state h3 { font-size: 18px; margin-bottom: 8px; color: #64748b; }
     .empty-state p { font-size: 14px; }
 
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-search {
+      flex: 1;
+      min-width: 180px;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 9px 14px 9px 36px;
+      font-size: 13px;
+      color: #f1f5f9;
+      font-family: inherit;
+      position: relative;
+    }
+    .filter-search:focus { outline: none; border-color: #38bdf8; }
+    .filter-search::placeholder { color: #475569; }
+    .search-wrap { position: relative; flex: 1; min-width: 180px; }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #475569;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .status-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: rgba(255,255,255,0.2); color: #94a3b8; }
+    .chip.active-chip { background: #0f172a; border-color: rgba(56,189,248,0.4); color: #38bdf8; }
+    .chip.chip-active.active-chip  { border-color: rgba(56,189,248,0.5); color: #38bdf8; background: rgba(56,189,248,0.1); }
+    .chip.chip-flagged.active-chip { border-color: rgba(248,113,113,0.5); color: #f87171; background: rgba(248,113,113,0.1); }
+    .chip.chip-overdue.active-chip { border-color: rgba(251,191,36,0.5); color: #fbbf24; background: rgba(251,191,36,0.1); }
+    .chip.chip-clear.active-chip   { border-color: rgba(52,211,153,0.5); color: #34d399; background: rgba(52,211,153,0.1); }
+    .filter-select {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #94a3b8;
+      font-family: inherit;
+      cursor: pointer;
+      min-width: 150px;
+    }
+    .filter-select:focus { outline: none; border-color: #38bdf8; }
+    .filter-select option { background: #1e293b; }
+    .filter-results {
+      font-size: 12px;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .btn-clear-filters {
+      font-size: 12px;
+      color: #38bdf8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: none;
+    }
+    .btn-clear-filters:hover { background: rgba(56,189,248,0.08); }
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: #475569;
+      display: none;
+    }
+    .no-results h3 { font-size: 16px; color: #64748b; margin-bottom: 6px; }
+
     /* Responsive */
     @media (max-width: 768px) {
       .stats-row { grid-template-columns: repeat(2, 1fr); }
@@ -344,6 +436,9 @@
       .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .asset-grid { grid-template-columns: 1fr; }
       header { padding: 0 16px; }
+      .filter-bar { gap: 8px; }
+      .status-chips { gap: 4px; }
+      .chip { padding: 6px 10px; font-size: 11px; }
     }
   </style>
 </head>
@@ -404,10 +499,36 @@
     </button>
   </div>
 
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="filter-search" type="text" id="searchInput" placeholder="Search name or serial…" oninput="applyFilters()">
+    </div>
+    <div class="status-chips">
+      <button class="chip chip-all active-chip" onclick="setStatus('all', this)">All</button>
+      <button class="chip chip-active" onclick="setStatus('active', this)">● Active</button>
+      <button class="chip chip-flagged" onclick="setStatus('flagged', this)">✕ Flagged</button>
+      <button class="chip chip-overdue" onclick="setStatus('overdue', this)">⚠ Overdue</button>
+      <button class="chip chip-clear" onclick="setStatus('clear', this)">✓ Clear</button>
+    </div>
+    <select class="filter-select" id="hireSelect" onchange="applyFilters()">
+      <option value="">🏢 All companies</option>
+      {% for hc_id, hc in hire_companies.items() %}
+      <option value="{{ hc_id }}">{{ hc.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn-clear-filters" id="clearBtn" onclick="clearFilters()">✕ Clear</button>
+  </div>
+
   <!-- Asset Grid -->
   <div class="section-header">
     <span class="section-title" id="grid-label">All Assets</span>
-    <span style="font-size:12px;color:#475569;" id="grid-count">{{ total }} registered</span>
+    <span style="font-size:12px;color:#475569;" id="grid-count">{{ total }} on site</span>
+  </div>
+  <div class="no-results" id="noResults">
+    <h3>No assets match your filters</h3>
+    <p>Try adjusting the search or status filter.</p>
   </div>
 
   {% if assets %}
@@ -416,7 +537,13 @@
     {% set status = asset.computed_status %}
     {% set type_info = asset.type_info %}
     {% set days = asset.days_until_inspection %}
-    <div class="asset-card status-{{ status }}" data-category="{{ type_info.get('category', 'Work Equipment') }}" id="card-{{ asset.id }}">
+    <div class="asset-card status-{{ status }}"
+         data-category="{{ type_info.get('category', 'Work Equipment') }}"
+         data-status="{{ status }}"
+         data-name="{{ asset.name | lower }}"
+         data-serial="{{ (asset.serial or '') | lower }}"
+         data-hire="{{ asset.hire_company_id or '' }}"
+         id="card-{{ asset.id }}">
 
       <!-- Collapsed row — always visible -->
       <div class="card-collapsed">
@@ -548,52 +675,89 @@
 
 <script>
   const categories = ['Lifting Accessories', 'Lifting Equipment', 'Work Equipment'];
-  const cards = Array.from(document.querySelectorAll('.asset-card'));
+  const allCards = Array.from(document.querySelectorAll('.asset-grid .asset-card'));
 
-  // Build counts per category
-  const categoryCounts = { all: cards.length };
-  categories.forEach(cat => {
-    categoryCounts[cat] = cards.filter(c => c.dataset.category === cat).length;
-  });
+  let activeTab    = 'all';
+  let activeStatus = 'all';
 
-  // Set initial counts on tab buttons
+  // Build tab counts
+  const categoryCounts = { all: allCards.length };
   categories.forEach(cat => {
+    categoryCounts[cat] = allCards.filter(c => c.dataset.category === cat).length;
     const el = document.getElementById('count-' + cat);
     if (el) el.textContent = categoryCounts[cat] || 0;
   });
 
-  function toggleOffSite() {
-    const grid = document.getElementById('offSiteGrid');
-    const btn = document.getElementById('offSiteChevron');
-    const visible = grid.style.display !== 'none';
-    grid.style.display = visible ? 'none' : 'block';
-    btn.textContent = visible ? 'Show ▼' : 'Hide ▲';
-    btn.style.color = visible ? '#475569' : '#94a3b8';
-  }
-
-  function toggleCard(assetId) {
-    const card = document.getElementById('card-' + assetId);
-    card.classList.toggle('expanded');
-  }
-
-  function setTab(tab) {
-    // Update button states
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.getElementById('tab-' + tab);
-    if (activeBtn) activeBtn.classList.add('active');
-
-    // Filter cards
+  // ── Core filter function ────────────────────────────────────────────────────
+  function applyFilters() {
+    const query   = document.getElementById('searchInput').value.trim().toLowerCase();
+    const hireVal = document.getElementById('hireSelect').value;
     let visible = 0;
-    cards.forEach(card => {
-      const show = tab === 'all' || card.dataset.category === tab;
+
+    allCards.forEach(card => {
+      const catOk    = activeTab === 'all' || card.dataset.category === activeTab;
+      const statusOk = activeStatus === 'all' || card.dataset.status === activeStatus;
+      const searchOk = !query || card.dataset.name.includes(query) || card.dataset.serial.includes(query);
+      const hireOk   = !hireVal || card.dataset.hire === hireVal;
+
+      const show = catOk && statusOk && searchOk && hireOk;
       card.style.display = show ? '' : 'none';
       if (show) visible++;
     });
 
-    // Update label
-    document.getElementById('grid-label').textContent = tab === 'all' ? 'All Assets' : tab;
-    document.getElementById('grid-count').textContent = visible + ' registered';
+    document.getElementById('grid-count').textContent = visible + ' asset' + (visible !== 1 ? 's' : '');
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+
+    // Show clear button if any filter is active
+    const filtersActive = activeStatus !== 'all' || query || hireVal;
+    document.getElementById('clearBtn').style.display = filtersActive ? 'inline-block' : 'none';
   }
+
+  // ── Tab switching ───────────────────────────────────────────────────────────
+  function setTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('tab-' + tab);
+    if (btn) btn.classList.add('active');
+    document.getElementById('grid-label').textContent =
+      tab === 'all' ? 'All Assets' : tab;
+    applyFilters();
+  }
+
+  // ── Status chip switching ───────────────────────────────────────────────────
+  function setStatus(status, el) {
+    activeStatus = status;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active-chip'));
+    el.classList.add('active-chip');
+    applyFilters();
+  }
+
+  // ── Clear all filters ───────────────────────────────────────────────────────
+  function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('hireSelect').value = '';
+    activeStatus = 'all';
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active-chip'));
+    document.querySelector('.chip-all').classList.add('active-chip');
+    applyFilters();
+  }
+
+  // ── Misc ────────────────────────────────────────────────────────────────────
+  function toggleOffSite() {
+    const grid = document.getElementById('offSiteGrid');
+    const btn  = document.getElementById('offSiteChevron');
+    const visible = grid.style.display !== 'none';
+    grid.style.display = visible ? 'none' : 'block';
+    btn.textContent = visible ? 'Show ▼' : 'Hide ▲';
+    btn.style.color  = visible ? '#475569' : '#94a3b8';
+  }
+
+  function toggleCard(assetId) {
+    document.getElementById('card-' + assetId).classList.toggle('expanded');
+  }
+
+  // Init count
+  applyFilters();
 </script>
 </body>
 </html>
