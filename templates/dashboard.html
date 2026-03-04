@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Certify — Plant Inspection Dashboard</title>
+  <title>Certify - Plant Inspection Dashboard</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -43,7 +43,7 @@
       text-transform: uppercase;
     }
     .header-right { display: flex; align-items: center; gap: 12px; }
-    .btn-add {
+    .btn-add { 
       background: #38bdf8;
       color: #0f172a;
       padding: 8px 16px;
@@ -57,6 +57,16 @@
       gap: 6px;
     }
     .btn-add:hover { background: #7dd3fc; }
+    .demo-badge {
+      background: #fbbf24;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
 
     /* Main */
     main { padding: 24px; max-width: 1400px; margin: 0 auto; }
@@ -214,7 +224,7 @@
     }
     .btn-return:hover { background:rgba(59,130,246,0.2); }
 
-    /* Collapsed row — always visible */
+    /* Collapsed row - always visible */
     .card-collapsed {
       display: flex;
       align-items: center;
@@ -251,7 +261,7 @@
     .asset-card.expanded .chevron { transform: rotate(180deg); background: rgba(56,189,248,0.1); color: #38bdf8; }
     .chevron:hover { background: rgba(255,255,255,0.1); }
 
-    /* Expanded detail — hidden by default */
+    /* Expanded detail - hidden by default */
     .card-detail {
       max-height: 0;
       overflow: hidden;
@@ -526,11 +536,15 @@
 <body>
 
 <header>
-  <div style="display:flex;align-items:center;">
+  <div style="display:flex;align-items:center;gap:10px;">
     <div class="logo">Certify<span>.</span></div>
     <span class="logo-sub">Plant Inspection</span>
+    {% if demo_mode %}
+    <span class="demo-badge">🟢 DEMO MODE</span>
+    {% endif %}
   </div>
   <div class="header-right">
+    {% if not demo_mode %}
     <a href="/hire-companies" style="font-size:13px;color:#64748b;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.07);">🏢 Hire Companies</a>
     <a href="/lifting-stores" style="font-size:13px;color:#64748b;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.07);">🏪 Lifting Stores</a>
     <a href="/qr-batch" download style="font-size:13px;color:#38bdf8;padding:8px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.2);background:rgba(56,189,248,0.08);font-weight:600;display:flex;align-items:center;gap:6px;">⬇ QR Codes</a>
@@ -540,6 +554,7 @@
       </svg>
       Add Asset
     </a>
+    {% endif %}
   </div>
 </header>
 
@@ -627,11 +642,11 @@
          data-hire="{{ asset.hire_company_id or '' }}"
          id="card-{{ asset.id }}">
 
-      <!-- Collapsed row — always visible -->
+      <!-- Collapsed row - always visible -->
       <div class="card-collapsed">
         <div class="card-collapsed-main" onclick="window.location='/asset/{{ asset.id }}'">
           <div class="card-asset-name">{{ asset.name }}</div>
-          <div class="card-serial">{{ asset.serial or '—' }}</div>
+          <div class="card-serial">{{ asset.serial or '-' }}</div>
           <div class="card-badges">
             <span class="status-badge badge-{{ status }}">
               {% if status == 'clear' %}✓ Clear
@@ -657,7 +672,7 @@
         <div class="card-detail-inner">
 
           {% if status == 'active' and asset.active_operator %}
-          <div class="operator-line">● In use — {{ asset.active_operator }}</div>
+          <div class="operator-line">● In use - {{ asset.active_operator }}</div>
           {% endif %}
 
           {% if status == 'flagged' and asset.get('flagged_items') %}
@@ -711,12 +726,12 @@
   </div>
   {% endif %}
 
-  <!-- ── The Depot + The Skip — side by side ─────────────────────────────── -->
+  <!-- ── The Depot + The Skip - side by side ─────────────────────────────── -->
   {% if depot_assets or skip_assets %}
   <div style="display:flex;gap:20px;margin-top:36px;flex-wrap:wrap;align-items:flex-start;">
   {% endif %}
 
-  <!-- ── The Depot — off-hired plant back at base ──────────────────────── -->
+  <!-- ── The Depot - off-hired plant back at base ──────────────────────── -->
   {% if depot_assets %}
   <div class="depot-zone" style="flex:1;min-width:280px;margin-top:0;">
     <div class="depot-zone-header">
@@ -735,7 +750,7 @@
       <div class="depot-card-info">
         <div class="depot-card-name">{{ asset.name }}</div>
         <div class="depot-card-meta">
-          {{ asset.serial or '—' }}
+          {{ asset.serial or '-' }}
           {% if asset.site %} · {{ asset.site }}{% endif %}
           <span style="margin-left:6px;padding:1px 7px;border-radius:10px;background:rgba(59,130,246,0.1);color:#60a5fa;font-size:11px;font-weight:700;">{{ type_info.label }}</span>
         </div>
@@ -746,8 +761,8 @@
   </div>
   {% endif %}
 
-  <!-- ── The Skip — awaiting disposal + disposed, gone for good ──────────── -->
-  
+  <!-- ── The Skip - awaiting disposal + disposed, gone for good ──────────── -->
+
   {% if skip_assets %}
   <div class="skip-zone" id="dashSkipZone" style="flex:1;min-width:280px;margin-top:0;">
     <div class="skip-zone-header">
@@ -762,7 +777,7 @@
       <div class="skip-icon">{{ '⏳' if is_to_bin else '🗑️' }}</div>
       <div style="flex:1;min-width:0;">
         <div class="skip-card-name" style="{{ '' if is_to_bin else 'text-decoration:line-through;' }}">{{ asset.name }}</div>
-        <div class="skip-card-meta">{{ asset.serial or '—' }} · {{ type_info.label }}
+        <div class="skip-card-meta">{{ asset.serial or '-' }} · {{ type_info.label }}
           {% if is_to_bin %}<span style="margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(251,191,36,0.12);color:#fbbf24;font-size:11px;font-weight:700;">Awaiting disposal</span>{% endif %}
         </div>
       </div>

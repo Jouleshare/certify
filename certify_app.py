@@ -1679,5 +1679,526 @@ def qr_batch():
     )
 
 
+# ── PDF Compliance Report ─────────────────────────────────────────────────────
+@app.route("/api/pdf/<asset_id>")
+def asset_pdf(asset_id):
+    from fpdf import FPDF
+
+    data = load_data()
+    asset = next((a for a in data["assets"] if a["id"] == asset_id), None)
+    if not asset:
+        return "Asset not found", 404
+
+    sessions = sorted(
+        [s for s in data["sessions"] if s["asset_id"] == asset_id],
+        key=lambda s: s.get("start_time", ""), reverse=True
+    )
+    inspections = sorted(
+        [i for i in data["inspections"] if i["asset_id"] == asset_id],
+        key=lambda i: i.get("examination_date", ""), reverse=True
+    )
+    hire_company = None
+    if asset.get("hire_company_id"):
+        hire_company = next(
+            (h for h in data.get("hire_companies", []) if h["id"] == asset["hire_company_id"]),
+            None
+        )
+
+    eq_info = EQUIPMENT_TYPES.get(asset.get("type", ""), {})
+
+    # Sanitise text for Helvetica (Latin-1 range only)
+    def _p(text):
+        """Replace common Unicode punctuation and strip non-Latin-1 for PDF."""
+        if not text:
+            return ""
+        text = str(text)
+        replacements = {
+            "\u2014": " - ", "\u2013": "-", "\u2019": "'", "\u2018": "'",
+            "\u201c": '"', "\u201d": '"', "\u2022": "*", "\u00b7": ".",
+            "\u00e9": "e", "\u00e8": "e", "\u00ea": "e",
+        }
+        for k, v in replacements.items():
+            text = text.replace(k, v)
+        # Strip anything still outside Latin-1
+        return text.encode("latin-1", errors="replace").decode("latin-1")
+
+    # Colour palette
+    NAVY  = (15, 23, 42)
+    TEAL  = (56, 189, 248)
+    WHITE = (255, 255, 255)
+    MUTED = (100, 116, 139)
+    ALT   = (241, 245, 249)
+    DARK2 = (30, 41, 59)
+
+    def draw_page_header(pdf, subtitle):
+        pdf.set_fill_color(*NAVY)
+        pdf.rect(0, 0, 210, 26, 'F')
+        pdf.set_xy(14, 7)
+        pdf.set_font("Helvetica", "B", 16)
+        pdf.set_text_color(*WHITE)
+        pdf.cell(80, 10, "Certify.", new_x="RIGHT", new_y="TOP")
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(*TEAL)
+        pdf.set_xy(14, 18)
+        pdf.cell(100, 6, _p(subtitle))
+        gen_date = datetime.now().strftime("%d %b %Y")
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(*MUTED)
+        pdf.set_xy(110, 9)
+        pdf.cell(86, 6, _p(f"Generated: {gen_date}"), align="R")
+
+    def teal_divider(pdf):
+        y = pdf.get_y()
+        pdf.set_draw_color(*TEAL)
+        pdf.set_line_width(0.5)
+        pdf.line(14, y, 196, y)
+        pdf.set_draw_color(0, 0, 0)
+        pdf.set_line_width(0.2)
+        pdf.ln(8)
+
+    def field_row(pdf, label, value):
+        pdf.set_font("Helvetica", "B", 8)
+        pdf.set_text_color(*MUTED)
+        pdf.cell(52, 6, _p(label.upper()))
+        pdf.set_font("Helvetica", "", 11)
+        pdf.set_text_color(*NAVY)
+        pdf.cell(0, 6, _p(str(value) if value else "-"), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(2)
+
+    pdf = FPDF()
+    pdf.set_margins(14, 14, 14)
+    pdf.set_auto_page_break(auto=True, margin=20)
+
+    # ── PAGE 1: COVER ─────────────────────────────────────────────────────────
+    pdf.add_page()
+    draw_page_header(pdf, "Compliance Report")
+
+    pdf.set_xy(14, 36)
+    pdf.set_font("Helvetica", "B", 26)
+    pdf.set_text_color(*NAVY)
+    pdf.cell(0, 14, "Compliance Report", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+
+    teal_divider(pdf)
+
+    # Asset name
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_text_color(*DARK2)
+    pdf.cell(0, 11, _p(asset.get("name", "Unknown Asset")), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
+    # Status badge (coloured text)
+    computed_status = compute_status(asset)
+    STATUS_LABELS = {
+        "clear": "Clear", "active": "Active", "flagged": "Flagged",
+        "overdue": "Overdue", "off_hired": "Off Hire", "disposed": "Disposed"
+    }
+    status_label = STATUS_LABELS.get(computed_status, computed_status.replace("_", " ").title())
+    status_colors = {
+        "clear": (52, 211, 153), "active": (56, 189, 248),
+        "flagged": (248, 113, 113), "overdue": (251, 191, 36),
+        "off_hired": (148, 163, 184), "disposed": (100, 116, 139)
+    }
+    sc = status_colors.get(computed_status, MUTED)
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(*sc)
+    pdf.cell(0, 7, _p(f"Status: {status_label}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(6)
+
+    teal_divider(pdf)
+
+    eq_label = eq_info.get("label", asset.get("type", "").replace("_", " ").title())
+    field_row(pdf, "Equipment Type", eq_label)
+    field_row(pdf, "Regulation", asset.get("regulation", "—"))
+    field_row(pdf, "Serial Number", asset.get("serial", "—"))
+    field_row(pdf, "Manufacturer", asset.get("manufacturer", "—"))
+    field_row(pdf, "Year", asset.get("year", "—"))
+    field_row(pdf, "Site", asset.get("site", "—"))
+    field_row(pdf, "Hire Company", hire_company["name"] if hire_company else "—")
+    field_row(pdf, "Inspection Interval", f"Every {asset.get('inspection_interval_months', '—')} months")
+
+    next_due = asset.get("next_inspection_due", "")
+    if next_due:
+        d = days_until(next_due)
+        if d is not None:
+            if d < 0:
+                due_str = f"{next_due} ({abs(d)} days overdue)"
+            elif d == 0:
+                due_str = f"{next_due} (Due today)"
+            else:
+                due_str = f"{next_due} ({d} days remaining)"
+        else:
+            due_str = next_due
+    else:
+        due_str = "Not set"
+    field_row(pdf, "Next Exam Due", due_str)
+
+    pdf.ln(4)
+    teal_divider(pdf)
+    pdf.set_font("Helvetica", "", 8)
+    pdf.set_text_color(*MUTED)
+    pdf.cell(0, 5, "Generated by Certify. - Plant Inspection & Compliance | certify.getjoule.co.uk")
+
+    # ── PAGE 2: INSPECTION LOG ────────────────────────────────────────────────
+    pdf.add_page()
+    draw_page_header(pdf, "Daily Inspection Log")
+
+    pdf.set_xy(14, 36)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_text_color(*NAVY)
+    pdf.cell(0, 10, "Daily Inspection Log", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    teal_divider(pdf)
+
+    if sessions:
+        col_w = [36, 44, 22, 80]
+        headers = ["Date", "Operator", "Result", "Notes"]
+
+        pdf.set_fill_color(*DARK2)
+        pdf.set_text_color(*WHITE)
+        pdf.set_font("Helvetica", "B", 9)
+        for h, w in zip(headers, col_w):
+            pdf.cell(w, 8, h, fill=True)
+        pdf.ln()
+
+        for idx, s in enumerate(sessions):
+            if idx % 2 == 0:
+                pdf.set_fill_color(*WHITE)
+            else:
+                pdf.set_fill_color(*ALT)
+
+            pdf.set_text_color(*DARK2)
+            pdf.set_font("Helvetica", "", 8)
+
+            date_str   = (s.get("start_time", "") or "")[:10]
+            operator   = (s.get("operator_name", "") or "—")[:24]
+            status_val = s.get("status", "")
+            if status_val == "completed":
+                result_str = "PASS"
+            elif status_val == "flagged":
+                result_str = "FAIL"
+            elif status_val == "active":
+                result_str = "ACTIVE"
+            else:
+                result_str = status_val.upper() if status_val else "—"
+
+            notes = (s.get("operator_notes", "") or "")
+            flagged = s.get("flagged_items", []) or []
+            if flagged and not notes:
+                notes = flagged[0]
+            elif flagged:
+                notes = notes + " | " + flagged[0]
+            notes = notes[:70]
+
+            row_h = 7
+            pdf.cell(col_w[0], row_h, _p(date_str), fill=True)
+            pdf.cell(col_w[1], row_h, _p(operator), fill=True)
+
+            if result_str == "PASS":
+                pdf.set_text_color(52, 211, 153)
+            elif result_str == "FAIL":
+                pdf.set_text_color(248, 113, 113)
+            else:
+                pdf.set_text_color(*MUTED)
+            pdf.set_font("Helvetica", "B", 8)
+            pdf.cell(col_w[2], row_h, _p(result_str), fill=True)
+
+            pdf.set_font("Helvetica", "", 8)
+            pdf.set_text_color(*DARK2)
+            pdf.cell(col_w[3], row_h, _p(notes), fill=True)
+            pdf.ln()
+    else:
+        pdf.set_font("Helvetica", "", 11)
+        pdf.set_text_color(*MUTED)
+        pdf.cell(0, 10, "No inspections recorded.")
+
+    # ── PAGE 3: THOROUGH EXAMINATION LOG ──────────────────────────────────────
+    pdf.add_page()
+    draw_page_header(pdf, "Thorough Examination Log")
+
+    pdf.set_xy(14, 36)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_text_color(*NAVY)
+    pdf.cell(0, 10, "Thorough Examination Log", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    teal_divider(pdf)
+
+    if inspections:
+        col_w2 = [36, 54, 42, 50]
+        headers2 = ["Date", "Examiner", "Cert Ref", "Next Due"]
+
+        pdf.set_fill_color(*DARK2)
+        pdf.set_text_color(*WHITE)
+        pdf.set_font("Helvetica", "B", 9)
+        for h, w in zip(headers2, col_w2):
+            pdf.cell(w, 8, h, fill=True)
+        pdf.ln()
+
+        for idx, ins in enumerate(inspections):
+            if idx % 2 == 0:
+                pdf.set_fill_color(*WHITE)
+            else:
+                pdf.set_fill_color(*ALT)
+
+            pdf.set_font("Helvetica", "", 8)
+            pdf.set_text_color(*DARK2)
+            row_h = 7
+
+            pdf.cell(col_w2[0], row_h, _p((ins.get("examination_date", "") or "-")[:10]), fill=True)
+            pdf.cell(col_w2[1], row_h, _p((ins.get("examiner", "") or "-")[:30]), fill=True)
+            pdf.cell(col_w2[2], row_h, _p((ins.get("cert_ref", "") or "-")[:22]), fill=True)
+            pdf.cell(col_w2[3], row_h, _p((ins.get("next_due", "") or "-")[:20]), fill=True)
+            pdf.ln()
+    else:
+        pdf.set_font("Helvetica", "", 11)
+        pdf.set_text_color(*MUTED)
+        pdf.cell(0, 10, "No thorough examinations recorded.")
+
+    # Stream the PDF
+    pdf_bytes = pdf.output()
+    buf = io.BytesIO(pdf_bytes)
+    buf.seek(0)
+    safe = re.sub(r"[^\w\s-]", "", asset.get("name", "asset")).strip().replace(" ", "-")
+    return send_file(
+        buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"certify-report-{safe}.pdf"
+    )
+
+
+# ── Demo Mode ─────────────────────────────────────────────────────────────────
+@app.route("/demo")
+def demo_dashboard():
+    today_d = date.today()
+
+    def days_ago_str(n):
+        return (today_d - timedelta(days=n)).isoformat()
+
+    def days_from_now_str(n):
+        return (today_d + timedelta(days=n)).isoformat()
+
+    def dt_days_ago(n, hour=8, minute=0):
+        d = today_d - timedelta(days=n)
+        return f"{d.isoformat()}T{hour:02d}:{minute:02d}:00"
+
+    def dt_end(start_str, duration_hours=9):
+        dt = datetime.fromisoformat(start_str)
+        dt2 = dt + timedelta(hours=duration_hours)
+        return dt2.strftime("%Y-%m-%dT%H:%M:%S")
+
+    hc_id = "demo-hc-lakeside"
+
+    demo_hire_companies = [{
+        "id": hc_id,
+        "name": "Lakeside Crane Hire",
+        "maintenance_contact": "John Mills",
+        "maintenance_email": "john.mills@lakesidecrane.co.uk",
+        "maintenance_phone": "07700 900123",
+        "created_at": dt_days_ago(90),
+    }]
+
+    demo_assets_raw = [
+        {
+            "id": "demo-tc-001",
+            "name": "Liebherr 542 Tower Crane",
+            "type": "tower_crane",
+            "serial": "TC-001",
+            "manufacturer": "Liebherr",
+            "year": "2022",
+            "site": "Lakeside Wharf Phase 2",
+            "hire_company_id": hc_id,
+            "status": "clear",
+            "last_check": dt_days_ago(7),
+            "last_check_operator": "D. Hughes",
+            "next_inspection_due": days_from_now_str(5),
+            "inspection_interval_months": 12,
+            "regulation": "LOLER",
+            "created_at": dt_days_ago(90),
+        },
+        {
+            "id": "demo-ch-002",
+            "name": "Alimak 650 Construction Hoist",
+            "type": "construction_hoist",
+            "serial": "CH-002",
+            "manufacturer": "Alimak",
+            "year": "2023",
+            "site": "Lakeside Wharf Phase 2",
+            "hire_company_id": hc_id,
+            "status": "clear",
+            "last_check": dt_days_ago(3),
+            "last_check_operator": "M. Patel",
+            "next_inspection_due": days_from_now_str(27),
+            "inspection_interval_months": 6,
+            "regulation": "LOLER",
+            "created_at": dt_days_ago(85),
+        },
+        {
+            "id": "demo-cs-003",
+            "name": "Chain Sling x4",
+            "type": "chain_sling",
+            "serial": "CS-003",
+            "manufacturer": "Generic",
+            "year": "2021",
+            "site": "Lakeside Wharf Phase 2",
+            "hire_company_id": hc_id,
+            "status": "flagged",
+            "last_check": dt_days_ago(14),
+            "last_check_operator": "T. Wells",
+            "next_inspection_due": days_ago_str(30),
+            "inspection_interval_months": 6,
+            "regulation": "LOLER",
+            "created_at": dt_days_ago(80),
+            "flagged_items": ["Crack noted on link #3 — remove from service"],
+        },
+        {
+            "id": "demo-ex-004",
+            "name": "JCB JS220 Excavator",
+            "type": "excavator",
+            "serial": "EX-004",
+            "manufacturer": "JCB",
+            "year": "2020",
+            "site": "Lakeside Wharf Phase 2",
+            "hire_company_id": hc_id,
+            "status": "clear",
+            "last_check": dt_days_ago(1),
+            "last_check_operator": "R. Foster",
+            "next_inspection_due": days_from_now_str(45),
+            "inspection_interval_months": 12,
+            "regulation": "PUWER",
+            "created_at": dt_days_ago(75),
+        },
+    ]
+
+    # Build demo sessions
+    demo_sessions = []
+
+    # Tower Crane — 5 sessions
+    for i, (n, op, st, notes, flags) in enumerate([
+        (7,  "D. Hughes", "completed", "All pre-use checks clear", []),
+        (14, "D. Hughes", "completed", "Weekly inspection complete", []),
+        (28, "B. Owens",  "completed", "", []),
+        (42, "D. Hughes", "flagged",   "Wire rope flagged for inspection", ["Wire rope — kink noted, reported to hire company"]),
+        (60, "B. Owens",  "completed", "", []),
+    ]):
+        s = dt_days_ago(n, hour=7, minute=30)
+        demo_sessions.append({
+            "id": f"demo-sess-tc-{i+1:03d}", "asset_id": "demo-tc-001",
+            "operator_name": op, "company_name": "Lakeside Crane Hire",
+            "start_time": s, "end_time": dt_end(s),
+            "pre_check_results": [], "weekly_check_results": [],
+            "weekly_check_done": False, "flagged_items": flags,
+            "operator_notes": notes, "photos": [], "signature": None,
+            "status": st, "iso_week": "",
+        })
+
+    # Construction Hoist — 4 sessions
+    for i, (n, op, st, notes) in enumerate([
+        (3,  "M. Patel", "completed", "Gate interlocks tested OK"),
+        (10, "M. Patel", "completed", ""),
+        (24, "S. Kline", "completed", "Lubrication completed"),
+        (45, "M. Patel", "completed", ""),
+    ]):
+        s = dt_days_ago(n, hour=8, minute=0)
+        demo_sessions.append({
+            "id": f"demo-sess-ch-{i+1:03d}", "asset_id": "demo-ch-002",
+            "operator_name": op, "company_name": "Lakeside Crane Hire",
+            "start_time": s, "end_time": dt_end(s),
+            "pre_check_results": [], "weekly_check_results": [],
+            "weekly_check_done": False, "flagged_items": [],
+            "operator_notes": notes, "photos": [], "signature": None,
+            "status": st, "iso_week": "",
+        })
+
+    # Chain Sling — 3 sessions (last is FAIL)
+    for i, (n, op, st, notes, flags) in enumerate([
+        (14, "T. Wells", "flagged",   "Crack noted on link #3 — fault email sent to hire co", ["Crack noted on link #3 — remove from service"]),
+        (30, "T. Wells", "completed", "", []),
+        (75, "T. Wells", "completed", "", []),
+    ]):
+        s = dt_days_ago(n, hour=9, minute=0)
+        demo_sessions.append({
+            "id": f"demo-sess-cs-{i+1:03d}", "asset_id": "demo-cs-003",
+            "operator_name": op, "company_name": "Lakeside Crane Hire",
+            "start_time": s, "end_time": dt_end(s, duration_hours=1),
+            "pre_check_results": [], "weekly_check_results": [],
+            "weekly_check_done": False, "flagged_items": flags,
+            "operator_notes": notes, "photos": [], "signature": None,
+            "status": st, "iso_week": "",
+        })
+
+    # Excavator — 3 sessions
+    for i, (n, op, st, notes) in enumerate([
+        (1,  "R. Foster", "completed", "Tracks and bucket arm checked OK"),
+        (15, "R. Foster", "completed", ""),
+        (55, "J. Clarke", "completed", "Fire extinguisher checked and in date"),
+    ]):
+        s = dt_days_ago(n, hour=7, minute=0)
+        demo_sessions.append({
+            "id": f"demo-sess-ex-{i+1:03d}", "asset_id": "demo-ex-004",
+            "operator_name": op, "company_name": "Lakeside Crane Hire",
+            "start_time": s, "end_time": dt_end(s),
+            "pre_check_results": [], "weekly_check_results": [],
+            "weekly_check_done": False, "flagged_items": [],
+            "operator_notes": notes, "photos": [], "signature": None,
+            "status": st, "iso_week": "",
+        })
+
+    # Compute status and enrich assets (same logic as dashboard, but using demo data)
+    def _compute_status_demo(asset):
+        if asset.get("status") in ("off_hired", "disposed"):
+            return asset["status"]
+        active = next((s for s in demo_sessions
+                       if s["asset_id"] == asset["id"] and s["status"] == "active"), None)
+        if active:
+            return "active"
+        if asset.get("status") == "flagged":
+            return "flagged"
+        due = asset.get("next_inspection_due")
+        if due and days_until(due) is not None and days_until(due) < 0:
+            return "overdue"
+        return asset.get("status", "clear")
+
+    enriched = []
+    for a in demo_assets_raw:
+        a = dict(a)
+        a["computed_status"] = _compute_status_demo(a)
+        a["last_check_rel"] = relative_time(a.get("last_check"))
+        d = days_until(a.get("next_inspection_due"))
+        a["days_until_inspection"] = d
+        a["type_info"] = EQUIPMENT_TYPES.get(a["type"], {})
+        active_sess = next((s for s in demo_sessions
+                            if s["asset_id"] == a["id"] and s["status"] == "active"), None)
+        a["active_operator"] = active_sess["operator_name"] if active_sess else None
+        a["runtime"] = calc_runtime(a["id"], demo_sessions)
+        enriched.append(a)
+
+    active_count  = sum(1 for a in enriched if a["computed_status"] == "active")
+    flagged_count = sum(1 for a in enriched if a["computed_status"] == "flagged")
+    due_count     = sum(1 for a in enriched
+                        if a.get("days_until_inspection") is not None
+                        and 0 <= a["days_until_inspection"] <= 30)
+
+    on_site      = [a for a in enriched if a["computed_status"] not in ("off_hired", "disposed", "to_bin")]
+    depot_assets = [a for a in enriched if a["computed_status"] == "off_hired"]
+    skip_assets  = [a for a in enriched if a["computed_status"] in ("disposed", "to_bin")]
+
+    hire_companies_dict = {h["id"]: h for h in demo_hire_companies}
+
+    return render_template(
+        "dashboard.html",
+        assets=on_site,
+        depot_assets=depot_assets,
+        skip_assets=skip_assets,
+        total=len(on_site),
+        active_count=active_count,
+        flagged_count=flagged_count,
+        due_count=due_count,
+        hire_companies=hire_companies_dict,
+        equipment_types=EQUIPMENT_TYPES,
+        demo_mode=True,
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5003, host="0.0.0.0")
