@@ -1,139 +1,59 @@
 {
   "hire_companies": [
     {
-      "id": "hc-001",
-      "name": "Nationwide Platforms",
-      "maintenance_contact": "Steve Hardy",
-      "maintenance_email": "s.hardy@nationwideplatforms.co.uk",
-      "maintenance_phone": "07700 900123",
-      "created_at": "2026-01-01T09:00:00"
+      "id": "4ab2a66c-96e2-4988-8851-6b0366000c0f",
+      "name": "Select Plant Hire ",
+      "maintenance_contact": "Tom Carter ",
+      "maintenance_email": "tom@sound-hub.com",
+      "maintenance_phone": "07515560693",
+      "created_at": "2026-03-04T14:25:32"
     },
     {
-      "id": "hc-002",
-      "name": "BrandSafway",
-      "maintenance_contact": "Lisa Patel",
-      "maintenance_email": "l.patel@brandsafway.com",
-      "maintenance_phone": "07700 900456",
-      "created_at": "2026-01-01T09:00:00"
-    },
-    {
-      "id": "hc-003",
-      "name": "Sunbelt Rentals",
-      "maintenance_contact": "Mark Owens",
-      "maintenance_email": "m.owens@sunbeltrentals.co.uk",
-      "maintenance_phone": "07700 900789",
-      "created_at": "2026-01-01T09:00:00"
+      "id": "1d0e82fa-6e69-4d26-bd06-565f229f4d81",
+      "name": "RECO Hoists ",
+      "maintenance_contact": "Dave Shooter ",
+      "maintenance_email": "d.shooter@sound-hub.com",
+      "maintenance_phone": ".",
+      "created_at": "2026-03-04T14:26:26"
     }
   ],
   "assets": [
     {
-      "id": "asset-001",
-      "name": "Red Web Sling 2T",
-      "type": "web_sling",
-      "serial": "WS-001",
-      "manufacturer": "Certex",
-      "year": "2023",
-      "site": "Canary Wharf Phase 2",
-      "status": "clear",
-      "last_check": "2026-03-04T08:15:00",
-      "last_check_operator": "T. Brown",
-      "next_inspection_due": "2026-09-01",
-      "inspection_interval_months": 6,
-      "regulation": "LOLER",
-      "hire_company_id": "hc-001",
-      "created_at": "2026-01-10T09:00:00"
-    },
-    {
-      "id": "asset-002",
-      "name": "Genie GS2632 MEWP",
-      "type": "mewp",
-      "serial": "GS-4421",
-      "manufacturer": "Genie",
-      "year": "2022",
-      "site": "Canary Wharf Phase 2",
-      "status": "clear",
-      "last_check": "2026-03-04T07:45:00",
-      "last_check_operator": "J. Smith",
-      "next_inspection_due": "2026-05-15",
-      "inspection_interval_months": 6,
-      "regulation": "LOLER",
-      "created_at": "2026-01-10T09:00:00",
-      "hire_company_id": "hc-001"
-    },
-    {
-      "id": "asset-003",
-      "name": "Liebherr 280 EC-H Tower Crane",
+      "id": "2a118ecc-d35f-4f2f-9cfb-66cf65617d99",
+      "name": "TC 1 Southern Site ",
       "type": "tower_crane",
-      "serial": "TC-2241",
-      "manufacturer": "Liebherr",
-      "year": "2021",
-      "site": "Canary Wharf Phase 2",
+      "serial": "XCWERA123 ",
+      "manufacturer": "CTL ",
+      "year": "2023",
+      "site": "64022",
+      "hire_company_id": "4ab2a66c-96e2-4988-8851-6b0366000c0f",
       "status": "clear",
-      "last_check": "2026-03-04T06:30:00",
-      "last_check_operator": "M. Jones",
-      "next_inspection_due": "2027-01-10",
+      "last_check": "2026-03-04T14:44:59",
+      "last_check_operator": "Tom Carter",
+      "next_inspection_due": "2027-02-27",
       "inspection_interval_months": 12,
       "regulation": "LOLER",
-      "created_at": "2026-01-10T09:00:00",
-      "hire_company_id": "hc-002"
-    },
-    {
-      "id": "asset-004",
-      "name": "Grade 80 Chain Sling 3.15T",
-      "type": "chain_sling",
-      "serial": "CS-002",
-      "manufacturer": "Pewag",
-      "year": "2022",
-      "site": "Canary Wharf Phase 2",
-      "status": "flagged",
-      "last_check": "2026-03-04T09:20:00",
-      "last_check_operator": "D. Wilson",
-      "next_inspection_due": "2026-06-30",
-      "inspection_interval_months": 6,
-      "regulation": "LOLER",
+      "created_at": "2026-03-04T14:39:08",
       "flagged_items": [
-        "Check each link for cracks or deformation"
-      ],
-      "created_at": "2026-01-10T09:00:00",
-      "hire_company_id": "hc-001"
+        "Check all wire ropes for wear, kinks or broken strands"
+      ]
     },
     {
-      "id": "asset-005",
-      "name": "8T Kobelco Excavator",
-      "type": "excavator",
-      "serial": "SK-4812",
-      "manufacturer": "Kobelco",
-      "year": "2020",
-      "site": "Canary Wharf Phase 2",
-      "status": "clear",
-      "last_check": "2026-03-04T07:00:00",
-      "last_check_operator": "R. Davies",
-      "next_inspection_due": "2026-11-20",
-      "inspection_interval_months": 12,
-      "regulation": "PUWER",
-      "created_at": "2026-01-10T09:00:00",
-      "hire_company_id": "hc-003"
-    },
-    {
-      "id": "asset-006",
-      "name": "Ampd 200 BESS",
-      "type": "bess",
-      "serial": "AMPD-200-003",
-      "manufacturer": "Ampd Energy",
+      "id": "0b99834f-6750-4d9e-8f9a-655f54b68d43",
+      "name": "Passenger Hoist 1 / B",
+      "type": "construction_hoist",
+      "serial": "RECO1234 ",
+      "manufacturer": "Allimak ",
       "year": "2024",
-      "site": "Canary Wharf Phase 2",
-      "status": "off_hired",
+      "site": "",
+      "hire_company_id": "1d0e82fa-6e69-4d26-bd06-565f229f4d81",
+      "status": "clear",
       "last_check": null,
       "last_check_operator": null,
-      "next_inspection_due": "2026-01-15",
-      "inspection_interval_months": 12,
-      "regulation": "PUWER",
-      "created_at": "2025-07-01T09:00:00",
-      "hire_company_id": "hc-003",
-      "removed_by": "",
-      "removed_date": "2026-03-04",
-      "removal_notes": "",
-      "removal_reason": "off_hired"
+      "next_inspection_due": "2026-05-05",
+      "inspection_interval_months": 6,
+      "regulation": "LOLER",
+      "created_at": "2026-03-04T14:40:10"
     }
   ],
   "sessions": [
@@ -301,6 +221,132 @@
         }
       ],
       "flagged_items": [],
+      "status": "completed"
+    },
+    {
+      "id": "971675de-e8dc-4732-98d5-9156b7860e92",
+      "asset_id": "2a118ecc-d35f-4f2f-9cfb-66cf65617d99",
+      "operator_name": "Mr Site",
+      "start_time": "2026-03-04T14:40:59",
+      "end_time": null,
+      "pre_check_results": [
+        {
+          "item": "Check mast, jib and counter-jib for structural damage or deformation",
+          "passed": true
+        },
+        {
+          "item": "Check all wire ropes for wear, kinks or broken strands",
+          "passed": false
+        },
+        {
+          "item": "Check hook block and safety latch",
+          "passed": true
+        },
+        {
+          "item": "Check all limit switches \u2014 hoist, derricking and slewing",
+          "passed": true
+        },
+        {
+          "item": "Check rated capacity limiter / load indicator is operational",
+          "passed": true
+        },
+        {
+          "item": "Check anti-collision system is operational (if fitted)",
+          "passed": true
+        },
+        {
+          "item": "Check anemometer / wind speed indicator is reading correctly",
+          "passed": true
+        },
+        {
+          "item": "Check all tower bolts and pins are secure",
+          "passed": true
+        },
+        {
+          "item": "Check slewing ring for damage or unusual noise",
+          "passed": true
+        },
+        {
+          "item": "Check operator cab controls are functional and labelled",
+          "passed": true
+        },
+        {
+          "item": "Check radius and load chart is in cab and legible",
+          "passed": true
+        },
+        {
+          "item": "Check emergency stop functions correctly",
+          "passed": true
+        }
+      ],
+      "flagged_items": [
+        "Check all wire ropes for wear, kinks or broken strands"
+      ],
+      "operator_notes": "Broke",
+      "photos": [],
+      "signature": "sig_87a6efdc-fd11-4173-8e35-6695c5f02558.png",
+      "status": "flagged"
+    },
+    {
+      "id": "aa90e73a-6e23-429b-a8d8-000eec3b3326",
+      "asset_id": "2a118ecc-d35f-4f2f-9cfb-66cf65617d99",
+      "operator_name": "Tom Carter",
+      "start_time": "2026-03-04T14:44:59",
+      "end_time": "2026-03-04T14:46:27",
+      "pre_check_results": [
+        {
+          "item": "Check mast, jib and counter-jib for structural damage or deformation",
+          "passed": true
+        },
+        {
+          "item": "Check all wire ropes for wear, kinks or broken strands",
+          "passed": true
+        },
+        {
+          "item": "Check hook block and safety latch",
+          "passed": true
+        },
+        {
+          "item": "Check all limit switches \u2014 hoist, derricking and slewing",
+          "passed": true
+        },
+        {
+          "item": "Check rated capacity limiter / load indicator is operational",
+          "passed": true
+        },
+        {
+          "item": "Check anti-collision system is operational (if fitted)",
+          "passed": true
+        },
+        {
+          "item": "Check anemometer / wind speed indicator is reading correctly",
+          "passed": true
+        },
+        {
+          "item": "Check all tower bolts and pins are secure",
+          "passed": true
+        },
+        {
+          "item": "Check slewing ring for damage or unusual noise",
+          "passed": true
+        },
+        {
+          "item": "Check operator cab controls are functional and labelled",
+          "passed": true
+        },
+        {
+          "item": "Check radius and load chart is in cab and legible",
+          "passed": true
+        },
+        {
+          "item": "Check emergency stop functions correctly",
+          "passed": true
+        }
+      ],
+      "flagged_items": [],
+      "operator_notes": "Repaired and Checked",
+      "photos": [],
+      "signature": "sig_a809488d-45c2-41cd-b23e-1c0e7ef8bdb7.png",
       "status": "completed"
     }
   ],
