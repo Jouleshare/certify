@@ -736,11 +736,22 @@ def check_page(asset_id):
         if s["asset_id"] == asset_id and s["status"] in ("completed", "active", "flagged")
     )
 
+    # Resolve checklist — hire company override takes priority over standard
     checklist = eq_info.get("checklist", [])
+    checklist_source = "Standard LOLER checklist"
+    hc_id = asset.get("hire_company_id")
+    if hc_id:
+        hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+        if hc:
+            custom = hc.get("custom_checklists", {}).get(asset["type"])
+            if custom:
+                checklist = custom
+                checklist_source = f"{hc['name']} checklist"
 
     return render_template("check.html",
                            asset=asset,
                            checklist=checklist,
+                           checklist_source=checklist_source,
                            active_session=active_session,
                            inspection_done_today=inspection_done_today)
 
@@ -1043,6 +1054,54 @@ def hire_company_delete(hc_id):
     data["hire_companies"] = [h for h in data.get("hire_companies", []) if h["id"] != hc_id]
     save_data(data)
     return redirect(url_for("hire_companies"))
+
+@app.route("/hire-companies/<hc_id>/checklists")
+def hire_company_checklists(hc_id):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if not hc:
+        return "Not found", 404
+    return render_template("hire_company_checklists.html",
+                           hc=hc,
+                           custom_checklists=hc.get("custom_checklists", {}),
+                           equipment_types=EQUIPMENT_TYPES)
+
+@app.route("/hire-companies/<hc_id>/checklist/<equipment_type>", methods=["GET", "POST"])
+def hire_company_checklist_edit(hc_id, equipment_type):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if not hc:
+        return "Not found", 404
+
+    if request.method == "POST":
+        raw = request.form.get("checklist_items", "")
+        items = [line.strip() for line in raw.strip().splitlines() if line.strip()]
+        if "custom_checklists" not in hc:
+            hc["custom_checklists"] = {}
+        if items:
+            hc["custom_checklists"][equipment_type] = items
+        else:
+            hc["custom_checklists"].pop(equipment_type, None)
+        save_data(data)
+        return redirect(url_for("hire_company_checklists", hc_id=hc_id))
+
+    existing = hc.get("custom_checklists", {}).get(equipment_type, [])
+    eq_info = EQUIPMENT_TYPES.get(equipment_type, {})
+    return render_template("hire_company_checklist_edit.html",
+                           hc=hc,
+                           equipment_type=equipment_type,
+                           eq_label=eq_info.get("label", equipment_type),
+                           existing=existing,
+                           default_checklist=eq_info.get("checklist", []))
+
+@app.route("/hire-companies/<hc_id>/checklist/<equipment_type>/delete", methods=["POST"])
+def hire_company_checklist_delete(hc_id, equipment_type):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if hc:
+        hc.get("custom_checklists", {}).pop(equipment_type, None)
+        save_data(data)
+    return redirect(url_for("hire_company_checklists", hc_id=hc_id))
 
 # ── API ───────────────────────────────────────────────────────────────────────
 @app.route("/api/assets")

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify — {{ hc.name }} Checklists</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; padding-bottom: 60px; }
+    a { text-decoration: none; color: inherit; }
+    header { background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 800; color: #fff; }
+    .logo span { color: #38bdf8; }
+    .back-link { font-size: 13px; color: #64748b; }
+    .back-link:hover { color: #94a3b8; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 24px; }
+    h1 { font-size: 22px; font-weight: 800; color: #f1f5f9; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+    .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #475569; margin-bottom: 12px; }
+
+    /* Custom checklist cards */
+    .checklist-card {
+      background: #1e293b;
+      border: 1px solid rgba(52,211,153,0.2);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .checklist-card-info { flex: 1; min-width: 0; }
+    .checklist-card-type { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+    .checklist-card-count { font-size: 12px; color: #64748b; }
+    .checklist-card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-edit { background: rgba(56,189,248,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.2); padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-edit:hover { background: rgba(56,189,248,0.2); }
+    .btn-remove { background: rgba(248,113,113,0.08); color: #f87171; border: 1px solid rgba(248,113,113,0.15); padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-remove:hover { background: rgba(248,113,113,0.18); }
+
+    /* Add new section */
+    .add-section {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 28px;
+    }
+    .add-section-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .eq-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+    }
+    .eq-type-item {
+      background: #1e293b;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.1s;
+    }
+    .eq-type-item:hover { background: rgba(56,189,248,0.05); }
+    .eq-type-label { font-size: 13px; color: #cbd5e1; }
+    .eq-type-label.has-custom { color: #34d399; }
+    .btn-add-small { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 5px; border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; background: transparent; }
+    .btn-add-small:hover { background: rgba(56,189,248,0.1); }
+    .badge-custom { font-size: 10px; background: rgba(52,211,153,0.15); color: #34d399; border-radius: 4px; padding: 2px 6px; font-weight: 700; }
+
+    .empty-note { padding: 24px 20px; color: #475569; font-size: 13px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">Certify<span>.</span></div>
+  <a href="/hire-companies" class="back-link">← Hire Companies</a>
+</header>
+<main>
+  <h1>{{ hc.name }}</h1>
+  <div class="subtitle">Custom inspection checklists — override the standard checklist for any equipment type on hire from this company</div>
+
+  <!-- Custom checklists in use -->
+  {% if custom_checklists %}
+  <div class="section-label">Custom checklists ({{ custom_checklists|length }})</div>
+  {% for eq_type, items in custom_checklists.items() %}
+  {% set eq_info = equipment_types.get(eq_type, {}) %}
+  <div class="checklist-card">
+    <div class="checklist-card-info">
+      <div class="checklist-card-type">{{ eq_info.get('label', eq_type) }}</div>
+      <div class="checklist-card-count">{{ items|length }} checks · overrides standard {{ eq_info.get('regulation', 'LOLER') }} checklist</div>
+    </div>
+    <div class="checklist-card-actions">
+      <a href="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}" class="btn-edit">Edit</a>
+      <form method="POST" action="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}/delete" onsubmit="return confirm('Remove custom checklist for {{ eq_info.get(\'label\', eq_type) }}?')">
+        <button type="submit" class="btn-remove">Remove</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div style="color:#475569;font-size:13px;margin-bottom:24px;">No custom checklists set yet. All assets from {{ hc.name }} will use the standard checklists. Add one below to override for a specific equipment type.</div>
+  {% endif %}
+
+  <!-- Add a checklist for a new equipment type -->
+  <div class="add-section">
+    <div class="add-section-head">Add or edit custom checklist for an equipment type</div>
+    <div class="eq-type-grid">
+      {% for eq_type, eq_info in equipment_types.items() %}
+      {% set has_custom = eq_type in custom_checklists %}
+      <div class="eq-type-item">
+        <span class="eq-type-label {% if has_custom %}has-custom{% endif %}">
+          {{ eq_info.label }}
+          {% if has_custom %}<span class="badge-custom">custom</span>{% endif %}
+        </span>
+        <a href="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}" class="btn-add-small">
+          {% if has_custom %}Edit{% else %}+ Add{% endif %}
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -99,3 +99,17 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 105-706-937
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/multiprocessing/resource_tracker.py:216: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
