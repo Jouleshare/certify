@@ -163,6 +163,13 @@
     .skip-card-name { font-size:14px; font-weight:700; color:#64748b; text-decoration:line-through; }
     .skip-card-meta { font-size:12px; color:#334155; margin-top:2px; }
     .skip-icon { font-size:1.4rem; flex-shrink:0; }
+    .btn-confirm-bin {
+      background: rgba(251,191,36,0.1); color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.25); border-radius: 8px;
+      padding: 7px 12px; font-size:12px; font-weight:700;
+      cursor:pointer; flex-shrink:0; white-space:nowrap;
+    }
+    .btn-confirm-bin:hover { background:rgba(251,191,36,0.2); }
 
     /* ── The Depot ─────────────────────────────────────── */
     .depot-zone {
@@ -705,15 +712,14 @@
   {% endif %}
 
   <!-- ── The Depot — off-hired plant back at base ──────────────────────── -->
-  {% set depot_items = off_site | selectattr('computed_status', 'equalto', 'off_hired') | list %}
-  {% if depot_items %}
+  {% if depot_assets %}
   <div class="depot-zone">
     <div class="depot-zone-header">
       <div class="depot-zone-title">🏗️ The Depot</div>
-      <span class="depot-zone-count">{{ depot_items|length }} unit{{ 's' if depot_items|length != 1 }}</span>
+      <span class="depot-zone-count">{{ depot_assets|length }} unit{{ 's' if depot_assets|length != 1 }}</span>
     </div>
     <div class="depot-zone-sub">Back at base. Resting between jobs.</div>
-    {% for asset in depot_items %}
+    {% for asset in depot_assets %}
     {% set type_info = asset.type_info %}
     <div class="depot-card" id="depot-{{ asset.id }}">
       <div class="depot-icon">
@@ -735,23 +741,29 @@
   </div>
   {% endif %}
 
-  <!-- ── The Skip — disposed items, gone for good ───────────────────────── -->
-  {% set skip_items = off_site | selectattr('computed_status', 'equalto', 'disposed') | list %}
-  {% if skip_items %}
-  <div class="skip-zone">
+  <!-- ── The Skip — awaiting disposal + disposed, gone for good ──────────── -->
+  
+  {% if skip_assets %}
+  <div class="skip-zone" id="dashSkipZone">
     <div class="skip-zone-header">
       <div class="skip-zone-title">🗑️ The Skip</div>
-      <span class="skip-zone-count">{{ skip_items|length }} item{{ 's' if skip_items|length != 1 }}</span>
+      <span class="skip-zone-count" id="dashSkipCount">{{ skip_assets|length }} item{{ 's' if skip_assets|length != 1 }}</span>
     </div>
     <div class="skip-zone-sub">These had a good run. Gone but on the record.</div>
-    {% for asset in skip_items %}
+    {% for asset in skip_assets %}
     {% set type_info = asset.type_info %}
-    <div class="skip-card">
-      <div class="skip-icon">🗑️</div>
+    {% set is_to_bin = asset.computed_status == 'to_bin' %}
+    <div class="skip-card" id="dskip-{{ asset.id }}" style="opacity:{{ '1' if is_to_bin else '0.6' }};">
+      <div class="skip-icon">{{ '⏳' if is_to_bin else '🗑️' }}</div>
       <div style="flex:1;min-width:0;">
-        <div class="skip-card-name">{{ asset.name }}</div>
-        <div class="skip-card-meta">{{ asset.serial or '—' }} · {{ type_info.label }}</div>
+        <div class="skip-card-name" style="{{ '' if is_to_bin else 'text-decoration:line-through;' }}">{{ asset.name }}</div>
+        <div class="skip-card-meta">{{ asset.serial or '—' }} · {{ type_info.label }}
+          {% if is_to_bin %}<span style="margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(251,191,36,0.12);color:#fbbf24;font-size:11px;font-weight:700;">Awaiting disposal</span>{% endif %}
+        </div>
       </div>
+      {% if is_to_bin %}
+      <button class="btn-confirm-bin" onclick="dashConfirmBinned('{{ asset.id }}', this)">☑ Gone to skip</button>
+      {% endif %}
     </div>
     {% endfor %}
   </div>
@@ -829,6 +841,31 @@
   }
 
   // ── Misc ────────────────────────────────────────────────────────────────────
+  async function dashConfirmBinned(assetId, btn) {
+    btn.disabled = true;
+    btn.textContent = '✅ Done';
+    try { await fetch(`/check/${assetId}/mark-disposed`, { method: 'POST' }); } catch(e) {}
+    const card = document.getElementById(`dskip-${assetId}`);
+    if (card) {
+      card.style.transition = 'opacity 0.4s';
+      card.style.opacity = '0';
+      setTimeout(() => {
+        card.remove();
+        // Update awaiting-disposal badge on the icon
+        const icon = card.querySelector('.skip-icon');
+        // Refresh count
+        const remaining = document.querySelectorAll('#dashSkipZone .skip-card').length;
+        const countEl = document.getElementById('dashSkipCount');
+        if (remaining === 0) {
+          const zone = document.getElementById('dashSkipZone');
+          if (zone) { zone.style.transition='opacity 0.3s'; zone.style.opacity='0'; setTimeout(()=>zone.remove(),300); }
+        } else if (countEl) {
+          countEl.textContent = `${remaining} item${remaining!==1?'s':''}`;
+        }
+      }, 420);
+    }
+  }
+
   async function returnToSite(assetId, btn) {
     btn.disabled = true;
     btn.textContent = '⏳ Returning…';

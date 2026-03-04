@@ -667,12 +667,14 @@ def dashboard():
 
     hire_companies = {h["id"]: h for h in data.get("hire_companies", [])}
 
-    on_site = [a for a in enriched if a["computed_status"] not in ("off_hired", "disposed")]
-    off_site = [a for a in enriched if a["computed_status"] in ("off_hired", "disposed")]
+    on_site      = [a for a in enriched if a["computed_status"] not in ("off_hired", "disposed", "to_bin")]
+    depot_assets = [a for a in enriched if a["computed_status"] == "off_hired"]
+    skip_assets  = [a for a in enriched if a["computed_status"] in ("disposed", "to_bin")]
 
     return render_template("dashboard.html",
                            assets=on_site,
-                           off_site=off_site,
+                           depot_assets=depot_assets,
+                           skip_assets=skip_assets,
                            total=len(on_site),
                            active_count=active_count,
                            flagged_count=flagged_count,
