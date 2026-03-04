@@ -716,6 +716,7 @@ def check_page(asset_id):
     asset = dict(asset)
     eq_info = EQUIPMENT_TYPES.get(asset["type"], {})
     asset["type_info"] = eq_info
+    asset["computed_status"] = compute_status(asset)
     days = days_until(asset.get("next_inspection_due"))
     asset["days_until_inspection"] = days
     asset["inspection_overdue"] = days is not None and days < 0
@@ -723,12 +724,21 @@ def check_page(asset_id):
     active_session = next((s for s in data["sessions"]
                            if s["asset_id"] == asset_id and s["status"] == "active"), None)
 
+    # Check if the daily inspection has already been completed today
+    today = today_str()
+    inspection_done_today = any(
+        s.get("start_time", "").startswith(today)
+        for s in data["sessions"]
+        if s["asset_id"] == asset_id and s["status"] in ("completed", "active", "flagged")
+    )
+
     checklist = eq_info.get("checklist", [])
 
     return render_template("check.html",
                            asset=asset,
                            checklist=checklist,
-                           active_session=active_session)
+                           active_session=active_session,
+                           inspection_done_today=inspection_done_today)
 
 @app.route("/check/<asset_id>/start", methods=["POST"])
 def check_start(asset_id):
@@ -823,6 +833,42 @@ def check_start(asset_id):
         return jsonify({"success": True, "session_id": session_id, "status": "active"})
     else:
         return jsonify({"success": True, "session_id": session_id, "status": "flagged", "flagged_items": flagged})
+
+@app.route("/check/<asset_id>/quick-start", methods=["POST"])
+def check_quick_start(asset_id):
+    """Start a session without re-running the checklist — daily inspection already done today."""
+    data = load_data()
+    asset = next((a for a in data["assets"] if a["id"] == asset_id), None)
+    if not asset:
+        return jsonify({"error": "Asset not found"}), 404
+
+    operator = request.form.get("operator_name", "").strip()
+    if not operator:
+        return jsonify({"error": "Operator name required"}), 400
+
+    session = {
+        "id": new_id(),
+        "asset_id": asset_id,
+        "operator_name": operator,
+        "start_time": now_iso(),
+        "end_time": None,
+        "pre_check_results": [],
+        "flagged_items": [],
+        "operator_notes": "Session started — daily inspection already completed.",
+        "photos": [],
+        "signature": None,
+        "status": "active"
+    }
+    data["sessions"].append(session)
+
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "active"
+            break
+
+    save_data(data)
+    return jsonify({"success": True, "status": "active", "operator": operator})
+
 
 @app.route("/check/<asset_id>/end", methods=["POST"])
 def check_end(asset_id):

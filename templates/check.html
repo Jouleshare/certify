@@ -416,21 +416,16 @@
   </div>
   {% endif %}
 
-  <!-- Active session action card -->
+  <!-- ── ACTIVE SESSION CARD ── -->
   {% if active_session %}
   <div id="sessionActionCard" style="background:#1e293b;border:1px solid rgba(56,189,248,0.25);border-radius:14px;padding:24px;margin-bottom:20px;text-align:center;">
     <div style="font-size:2rem;margin-bottom:12px;">🔵</div>
     <div style="font-size:1.1rem;font-weight:700;color:#f1f5f9;margin-bottom:6px;">Session in Progress</div>
     <div style="font-size:0.9rem;color:#94a3b8;margin-bottom:4px;">Operative: <strong style="color:#f1f5f9;">{{ active_session.operator_name }}</strong></div>
     <div style="font-size:0.85rem;color:#64748b;margin-bottom:24px;">Started {{ active_session.start_time[:16].replace('T', ' at ') }}</div>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <button onclick="endSession()" style="width:100%;padding:16px;background:#34d399;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">
-        ✅ End My Session
-      </button>
-      <button onclick="showNewInspection()" style="width:100%;padding:16px;background:rgba(255,255,255,0.06);color:#f1f5f9;border:1px solid rgba(255,255,255,0.12);border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;">
-        📋 Start New Inspection
-      </button>
-    </div>
+    <button onclick="endSession()" style="width:100%;padding:16px;background:#34d399;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">
+      ✅ End My Session
+    </button>
   </div>
 
   <!-- Session ended confirmation -->
@@ -438,13 +433,44 @@
     <div style="font-size:2.5rem;margin-bottom:12px;">✅</div>
     <div style="font-size:1.2rem;font-weight:700;color:#34d399;margin-bottom:8px;">Session Ended</div>
     <div style="font-size:0.9rem;color:#94a3b8;" id="sessionEndedMsg">Session closed successfully.</div>
+    <!-- Quick start card for next operative shown after session ends -->
+    <div id="postEndQuickStart" style="margin-top:20px;display:none;">
+      <div style="font-size:0.85rem;color:#64748b;margin-bottom:14px;">Next operative? Start your session below.</div>
+      <input type="text" id="postEndOperatorName" class="field-input" placeholder="Your full name" oninput="updateQuickBtn('postEndOperatorName','postEndStartBtn')" style="margin-bottom:12px;">
+      <button id="postEndStartBtn" onclick="quickStart('postEndOperatorName')" disabled style="width:100%;padding:14px;background:#38bdf8;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;opacity:0.4;">
+        Start Session
+      </button>
+    </div>
   </div>
 
-  <!-- New inspection form (hidden by default when session active) -->
-  <div id="newInspectionForm" style="display:none;">
+  {% elif inspection_done_today and asset.computed_status != 'flagged' %}
+
+  <!-- ── INSPECTION DONE TODAY — QUICK START ── -->
+  <div id="quickStartResult" style="display:none;background:#1e293b;border:1px solid rgba(52,211,153,0.3);border-radius:14px;padding:32px;text-align:center;margin-bottom:16px;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">✅</div>
+    <div style="font-size:1.2rem;font-weight:700;color:#34d399;margin-bottom:8px;">Session Started</div>
+    <div style="font-size:0.9rem;color:#94a3b8;" id="quickStartMsg">Stay safe out there.</div>
+  </div>
+
+  <div id="quickStartCard" style="background:#1e293b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+      <span style="font-size:1.3rem;">✅</span>
+      <span style="font-size:1rem;font-weight:700;color:#f1f5f9;">Daily inspection done</span>
+    </div>
+    <div style="font-size:0.85rem;color:#64748b;margin-bottom:20px;">The pre-use check has already been completed today. Enter your name and start your session.</div>
+    <div class="field-label" style="margin-bottom:8px;">Your Name (Required)</div>
+    <input type="text" class="field-input" id="quickOperatorName" placeholder="Full name" oninput="updateQuickBtn('quickOperatorName','quickStartBtn')" style="margin-bottom:14px;">
+    <button id="quickStartBtn" onclick="quickStart('quickOperatorName')" disabled
+      style="width:100%;padding:16px;background:#38bdf8;color:#0f172a;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;opacity:0.4;transition:opacity 0.15s;">
+      Start Session
+    </button>
+  </div>
+
   {% else %}
 
-  <!-- Result panel (shown after submission) -->
+  <!-- ── FULL INSPECTION FLOW ── -->
+
+  <!-- Result panels -->
   <div class="result-panel success" id="resultSuccess">
     <div class="result-icon">✅</div>
     <div class="result-title">Session Started</div>
@@ -513,8 +539,6 @@
   </button>
   <div class="hint-text" id="hintText">Pass all checks, sign, and enter your name to start</div>
 
-  {% if active_session %}</div>{% endif %}
-
   {% endif %}
 
 </div>
@@ -532,9 +556,13 @@
       const res = await fetch(`/check/${assetId}/end`, { method: 'POST' });
       const data = await res.json();
       document.getElementById('sessionActionCard').style.display = 'none';
-      document.getElementById('sessionEndedCard').style.display = 'block';
+      const endedCard = document.getElementById('sessionEndedCard');
+      endedCard.style.display = 'block';
       document.getElementById('sessionEndedMsg').textContent =
         `Session closed for ${data.operator || 'operative'}. Have a safe shift.`;
+      // Show quick-start for next operative
+      const qs = document.getElementById('postEndQuickStart');
+      if (qs) qs.style.display = 'block';
     } catch(e) {
       btn.disabled = false;
       btn.textContent = '✅ End My Session';
@@ -542,11 +570,53 @@
     }
   }
 
-  function showNewInspection() {
-    document.getElementById('sessionActionCard').style.display = 'none';
-    const form = document.getElementById('newInspectionForm');
-    if (form) form.style.display = 'block';
+  function updateQuickBtn(inputId, btnId) {
+    const name = document.getElementById(inputId).value.trim();
+    const btn = document.getElementById(btnId);
+    btn.disabled = !name;
+    btn.style.opacity = name ? '1' : '0.4';
+    btn.style.cursor = name ? 'pointer' : 'not-allowed';
   }
+
+  async function quickStart(inputId) {
+    const name = document.getElementById(inputId).value.trim();
+    if (!name) return;
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Starting…';
+    try {
+      const fd = new FormData();
+      fd.append('operator_name', name);
+      const res = await fetch(`/check/${assetId}/quick-start`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success) {
+        // Hide whichever card triggered this
+        const quickCard = document.getElementById('quickStartCard');
+        const postCard = document.getElementById('postEndQuickStart');
+        const endedCard = document.getElementById('sessionEndedCard');
+        if (quickCard) quickCard.style.display = 'none';
+        if (postCard) postCard.style.display = 'none';
+        if (endedCard) endedCard.style.display = 'none';
+        // Show result
+        const result = document.getElementById('quickStartResult');
+        if (result) {
+          result.style.display = 'block';
+          document.getElementById('quickStartMsg').textContent =
+            `Session started for ${data.operator}. Stay safe out there.`;
+        } else {
+          // Fallback if coming from post-end flow — just show a simple message
+          document.getElementById('sessionEndedCard').style.display = 'block';
+          document.getElementById('sessionEndedMsg').textContent =
+            `Session started for ${data.operator}. Stay safe out there.`;
+        }
+      }
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = 'Start Session';
+      alert('Could not start session. Please try again.');
+    }
+  }
+
   let photoFiles = [];
 
   // ── Checklist ──────────────────────────────────────────────────────────────
