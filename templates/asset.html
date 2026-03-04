@@ -409,7 +409,7 @@
   <div class="active-card">
     <div class="active-info">
       <div class="label">Currently In Use</div>
-      <div class="name">{{ active_session.operator_name }}</div>
+      <div class="name">{{ active_session.operator_name }}{% if active_session.company_name %} <span style="font-weight:500;color:#94a3b8;font-size:0.85em;">· {{ active_session.company_name }}</span>{% endif %}</div>
       <div class="since">Session started {{ active_session.start_time[:16].replace('T', ' at ') }}</div>
     </div>
     <form method="POST" action="/session/{{ active_session.id }}/end">
@@ -566,6 +566,7 @@
         <thead>
           <tr>
             <th>Operator</th>
+            <th>Company</th>
             <th>Started</th>
             <th>Ended</th>
             <th>Duration</th>
@@ -576,6 +577,7 @@
           {% for s in sessions %}
           <tr>
             <td><strong>{{ s.operator_name }}</strong></td>
+            <td style="color:#94a3b8;">{{ s.company_name if s.company_name else '—' }}</td>
             <td>{{ s.start_time[:16].replace('T', ' ') }}</td>
             <td>
               {% if s.end_time %}{{ s.end_time[:16].replace('T', ' ') }}
@@ -597,7 +599,7 @@
           </tr>
           {% if s.operator_notes or s.photos or s.signature %}
           <tr>
-            <td colspan="5" style="padding-top:4px;padding-bottom:14px;">
+            <td colspan="6" style="padding-top:4px;padding-bottom:14px;">
               {% if s.operator_notes %}
               <div style="font-size:12px;color:#64748b;margin-bottom:8px;">💬 {{ s.operator_notes }}</div>
               {% endif %}

@@ -750,6 +750,7 @@ def check_start(asset_id):
     eq_info = EQUIPMENT_TYPES.get(asset["type"], {})
     checklist = eq_info.get("checklist", [])
     operator = request.form.get("operator_name", "").strip()
+    company = request.form.get("company_name", "").strip()
 
     results = []
     flagged = []
@@ -789,6 +790,7 @@ def check_start(asset_id):
         "id": session_id,
         "asset_id": asset_id,
         "operator_name": operator,
+        "company_name": company,
         "start_time": now_iso(),
         "end_time": None,
         "pre_check_results": results,
@@ -843,6 +845,7 @@ def check_quick_start(asset_id):
         return jsonify({"error": "Asset not found"}), 404
 
     operator = request.form.get("operator_name", "").strip()
+    company = request.form.get("company_name", "").strip()
     if not operator:
         return jsonify({"error": "Operator name required"}), 400
 
@@ -850,6 +853,7 @@ def check_quick_start(asset_id):
         "id": new_id(),
         "asset_id": asset_id,
         "operator_name": operator,
+        "company_name": company,
         "start_time": now_iso(),
         "end_time": None,
         "pre_check_results": [],

@@ -436,8 +436,9 @@
     <!-- Quick start card for next operative shown after session ends -->
     <div id="postEndQuickStart" style="margin-top:20px;display:none;">
       <div style="font-size:0.85rem;color:#64748b;margin-bottom:14px;">Next operative? Start your session below.</div>
-      <input type="text" id="postEndOperatorName" class="field-input" placeholder="Your full name" oninput="updateQuickBtn('postEndOperatorName','postEndStartBtn')" style="margin-bottom:12px;">
-      <button id="postEndStartBtn" onclick="quickStart('postEndOperatorName')" disabled style="width:100%;padding:14px;background:#38bdf8;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;opacity:0.4;">
+      <input type="text" id="postEndOperatorName" class="field-input" placeholder="Your full name" oninput="updateQuickBtn('postEndOperatorName','postEndStartBtn')" style="margin-bottom:10px;">
+      <input type="text" id="postEndCompanyName" class="field-input" placeholder="Your company (optional)" style="margin-bottom:12px;">
+      <button id="postEndStartBtn" onclick="quickStart('postEndOperatorName','postEndCompanyName')" disabled style="width:100%;padding:14px;background:#38bdf8;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;opacity:0.4;">
         Start Session
       </button>
     </div>
@@ -459,8 +460,10 @@
     </div>
     <div style="font-size:0.85rem;color:#64748b;margin-bottom:20px;">The pre-use check has already been completed today. Enter your name and start your session.</div>
     <div class="field-label" style="margin-bottom:8px;">Your Name (Required)</div>
-    <input type="text" class="field-input" id="quickOperatorName" placeholder="Full name" oninput="updateQuickBtn('quickOperatorName','quickStartBtn')" style="margin-bottom:14px;">
-    <button id="quickStartBtn" onclick="quickStart('quickOperatorName')" disabled
+    <input type="text" class="field-input" id="quickOperatorName" placeholder="Full name" oninput="updateQuickBtn('quickOperatorName','quickStartBtn')" style="margin-bottom:12px;">
+    <div class="field-label" style="margin-bottom:8px;">Company Name (Optional)</div>
+    <input type="text" class="field-input" id="quickCompanyName" placeholder="Your company / subcontractor" style="margin-bottom:14px;">
+    <button id="quickStartBtn" onclick="quickStart('quickOperatorName','quickCompanyName')" disabled
       style="width:100%;padding:16px;background:#38bdf8;color:#0f172a;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;opacity:0.4;transition:opacity 0.15s;">
       Start Session
     </button>
@@ -530,7 +533,9 @@
   <!-- Operator -->
   <div class="operator-section" id="operatorSection">
     <div class="field-label">Your Name (Required)</div>
-    <input type="text" class="field-input" id="operatorName" placeholder="Full name" oninput="updateButton()">
+    <input type="text" class="field-input" id="operatorName" placeholder="Full name" oninput="updateButton()" style="margin-bottom:14px;">
+    <div class="field-label">Company Name (Optional)</div>
+    <input type="text" class="field-input" id="companyName" placeholder="Your company / subcontractor">
   </div>
 
   <!-- Submit -->
@@ -578,15 +583,17 @@
     btn.style.cursor = name ? 'pointer' : 'not-allowed';
   }
 
-  async function quickStart(inputId) {
+  async function quickStart(inputId, companyInputId) {
     const name = document.getElementById(inputId).value.trim();
     if (!name) return;
+    const company = companyInputId ? (document.getElementById(companyInputId)?.value.trim() || '') : '';
     const btn = event.target;
     btn.disabled = true;
     btn.textContent = 'Starting…';
     try {
       const fd = new FormData();
       fd.append('operator_name', name);
+      fd.append('company_name', company);
       const res = await fetch(`/check/${assetId}/quick-start`, { method: 'POST', body: fd });
       const data = await res.json();
       if (data.success) {
@@ -727,10 +734,12 @@
   // ── Submit ────────────────────────────────────────────────────────────────
   function submitCheck() {
     const name = document.getElementById('operatorName').value.trim();
+    const company = document.getElementById('companyName')?.value.trim() || '';
     const notes = document.getElementById('operatorNotes').value.trim();
     const formData = new FormData();
 
     formData.append('operator_name', name);
+    formData.append('company_name', company);
     formData.append('operator_notes', notes);
     formData.append('signature_data', canvas.toDataURL('image/png'));
 
