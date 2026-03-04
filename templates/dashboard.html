@@ -117,23 +117,78 @@
       background: #1e293b;
       border: 1px solid rgba(255,255,255,0.07);
       border-radius: 12px;
-      padding: 20px;
+      padding: 0;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
+      transition: border-color 0.15s, box-shadow 0.15s;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      overflow: hidden;
+      text-decoration: none;
     }
-    .asset-card:hover {
-      border-color: rgba(56,189,248,0.35);
-      transform: translateY(-1px);
-    }
+    .asset-card:hover { border-color: rgba(56,189,248,0.3); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
     .asset-card.status-flagged { border-left: 3px solid #f87171; }
     .asset-card.status-overdue { border-left: 3px solid #fbbf24; }
     .asset-card.status-active { border-left: 3px solid #38bdf8; }
     .asset-card.status-clear { border-left: 3px solid #34d399; }
     .asset-card.status-off_hired { border-left: 3px solid #475569; opacity: 0.7; }
     .asset-card.status-disposed { border-left: 3px solid #334155; opacity: 0.5; }
+
+    /* Collapsed row — always visible */
+    .card-collapsed {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .card-collapsed-main { flex: 1; min-width: 0; }
+    .card-asset-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .card-serial { font-size: 12px; color: #64748b; }
+    .card-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .chevron {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 12px;
+      transition: transform 0.2s, background 0.15s;
+      cursor: pointer;
+      border: none;
+    }
+    .asset-card.expanded .chevron { transform: rotate(180deg); background: rgba(56,189,248,0.1); color: #38bdf8; }
+    .chevron:hover { background: rgba(255,255,255,0.1); }
+
+    /* Expanded detail — hidden by default */
+    .card-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease, opacity 0.2s ease;
+      opacity: 0;
+      border-top: 0px solid rgba(255,255,255,0.06);
+    }
+    .asset-card.expanded .card-detail {
+      max-height: 300px;
+      opacity: 1;
+      border-top-width: 1px;
+    }
+    .card-detail-inner {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
     .card-top {
       display: flex;
@@ -360,78 +415,81 @@
     {% set status = asset.computed_status %}
     {% set type_info = asset.type_info %}
     {% set days = asset.days_until_inspection %}
-    <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}" data-category="{{ type_info.get('category', 'Work Equipment') }}">
+    <div class="asset-card status-{{ status }}" data-category="{{ type_info.get('category', 'Work Equipment') }}" id="card-{{ asset.id }}">
 
-      <div class="card-top">
-        <div>
-          <div class="asset-name">{{ asset.name }}</div>
-          <div class="asset-serial">{{ asset.serial }}</div>
-        </div>
-        <span class="status-badge badge-{{ status }}">
-          {% if status == 'clear' %}✓ Clear
-          {% elif status == 'active' %}● Active
-          {% elif status == 'flagged' %}✕ Flagged
-          {% elif status == 'overdue' %}⚠ Overdue
-          {% endif %}
-        </span>
-      </div>
-
-      {% if status == 'active' and asset.active_operator %}
-      <div class="operator-line">In use — {{ asset.active_operator }}</div>
-      {% endif %}
-
-      {% if status == 'flagged' and asset.get('flagged_items') %}
-      <div class="flagged-line">⚠ {{ asset.flagged_items[0] }}</div>
-      {% endif %}
-
-      {% if asset.get('hire_company_id') and hire_companies.get(asset.hire_company_id) %}
-      <div style="font-size:12px;color:#475569;">🏢 {{ hire_companies[asset.hire_company_id].name }}</div>
-      {% endif %}
-
-      <div class="card-meta">
-        {% if type_info.category == 'Lifting Accessories' %}
-        <span class="type-badge cat-lifting-acc">{{ type_info.label }}</span>
-        {% elif type_info.category == 'Lifting Equipment' %}
-        <span class="type-badge cat-lifting-eq">{{ type_info.label }}</span>
-        {% else %}
-        <span class="type-badge cat-work-eq">{{ type_info.label }}</span>
-        {% endif %}
-        <span class="reg-badge">{{ asset.regulation }}</span>
-      </div>
-
-      <div class="card-footer">
-        <div class="last-check">
-          Last check<br>
-          <strong>{{ asset.last_check_rel }}</strong>
-          {% if asset.last_check_operator %}
-          <span style="color:#475569;"> · {{ asset.last_check_operator }}</span>
-          {% endif %}
-          {% if asset.runtime.total_hours > 0 %}
-          <div style="margin-top:4px;font-size:11px;color:#475569;">
-            ⏱ {{ asset.runtime.month_hours }}h this month · {{ asset.runtime.total_hours }}h total
-          </div>
-          {% endif %}
-        </div>
-        <div class="inspection-due
-          {% if days is not none and days < 0 %} due-overdue
-          {% elif days is not none and days <= 30 %} due-soon
-          {% else %} due-ok{% endif %}">
-          {% if asset.next_inspection_due %}
-            {% if days is not none and days < 0 %}
-              ⚠ Inspection overdue
-            {% elif days is not none and days <= 30 %}
-              ⚠ Due {{ asset.next_inspection_due }}<br>
-              <span style="font-size:11px;font-weight:400;">{{ days }} days</span>
+      <!-- Collapsed row — always visible -->
+      <div class="card-collapsed">
+        <div class="card-collapsed-main" onclick="window.location='/asset/{{ asset.id }}'">
+          <div class="card-asset-name">{{ asset.name }}</div>
+          <div class="card-serial">{{ asset.serial or '—' }}</div>
+          <div class="card-badges">
+            <span class="status-badge badge-{{ status }}">
+              {% if status == 'clear' %}✓ Clear
+              {% elif status == 'active' %}● Active
+              {% elif status == 'flagged' %}✕ Flagged
+              {% elif status == 'overdue' %}⚠ Overdue
+              {% endif %}
+            </span>
+            {% if type_info.category == 'Lifting Accessories' %}
+            <span class="type-badge cat-lifting-acc">{{ type_info.label }}</span>
+            {% elif type_info.category == 'Lifting Equipment' %}
+            <span class="type-badge cat-lifting-eq">{{ type_info.label }}</span>
             {% else %}
-              Due {{ asset.next_inspection_due }}
+            <span class="type-badge cat-work-eq">{{ type_info.label }}</span>
             {% endif %}
-          {% else %}
-            No exam date
+          </div>
+        </div>
+        <button class="chevron" onclick="toggleCard('{{ asset.id }}')" title="Show details">▼</button>
+      </div>
+
+      <!-- Expanded detail -->
+      <div class="card-detail">
+        <div class="card-detail-inner">
+
+          {% if status == 'active' and asset.active_operator %}
+          <div class="operator-line">● In use — {{ asset.active_operator }}</div>
           {% endif %}
+
+          {% if status == 'flagged' and asset.get('flagged_items') %}
+          <div class="flagged-line">⚠ {{ asset.flagged_items[0] }}</div>
+          {% endif %}
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+            <div class="last-check">
+              Last check<br>
+              <strong>{{ asset.last_check_rel }}</strong>
+              {% if asset.last_check_operator %}
+              <span style="color:#475569;"> · {{ asset.last_check_operator }}</span>
+              {% endif %}
+              {% if asset.runtime.total_hours > 0 %}
+              <div style="margin-top:3px;font-size:11px;color:#475569;">
+                ⏱ {{ asset.runtime.month_hours }}h this month · {{ asset.runtime.total_hours }}h total
+              </div>
+              {% endif %}
+            </div>
+            <div class="inspection-due {% if days is not none and days < 0 %}due-overdue{% elif days is not none and days <= 30 %}due-soon{% else %}due-ok{% endif %}">
+              {% if asset.next_inspection_due %}
+                {% if days is not none and days < 0 %}⚠ Overdue
+                {% elif days is not none and days <= 30 %}⚠ Due {{ asset.next_inspection_due }}
+                {% else %}Due {{ asset.next_inspection_due }}{% endif %}
+              {% else %}No exam date{% endif %}
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="reg-badge">{{ asset.regulation }}</span>
+              {% if asset.get('hire_company_id') and hire_companies.get(asset.hire_company_id) %}
+              <span style="font-size:11px;color:#475569;">🏢 {{ hire_companies[asset.hire_company_id].name }}</span>
+              {% endif %}
+            </div>
+            <a href="/asset/{{ asset.id }}" style="font-size:12px;color:#38bdf8;font-weight:600;">View →</a>
+          </div>
+
         </div>
       </div>
 
-    </a>
+    </div>
     {% endfor %}
   </div>
 
@@ -454,25 +512,22 @@
       {% for asset in off_site %}
       {% set status = asset.computed_status %}
       {% set type_info = asset.type_info %}
-      <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}">
-        <div class="card-top">
+      <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}" style="padding:14px 16px;gap:10px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
           <div>
-            <div class="asset-name" style="color:#64748b;">{{ asset.name }}</div>
-            <div class="asset-serial">{{ asset.serial }}</div>
+            <div style="font-size:14px;font-weight:700;color:#64748b;">{{ asset.name }}</div>
+            <div style="font-size:12px;color:#475569;margin-top:2px;">{{ asset.serial }}</div>
           </div>
           <span class="status-badge badge-{{ status }}">
-            {% if status == 'off_hired' %}↩ Off-Hired
-            {% elif status == 'disposed' %}🗑 Disposed
-            {% endif %}
+            {% if status == 'off_hired' %}↩ Off-Hired{% elif status == 'disposed' %}🗑 Disposed{% endif %}
           </span>
         </div>
-        <div class="card-meta">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           <span class="type-badge {% if type_info.category == 'Lifting Accessories' %}cat-lifting-acc{% elif type_info.category == 'Lifting Equipment' %}cat-lifting-eq{% else %}cat-work-eq{% endif %}">{{ type_info.label }}</span>
           <span class="reg-badge">{{ asset.regulation }}</span>
         </div>
-        <div style="font-size:12px;color:#475569;border-top:1px solid rgba(255,255,255,0.04);padding-top:10px;margin-top:4px;">
-          Removed {{ asset.removed_date or '—' }}
-          {% if asset.get('removed_by') %} · {{ asset.removed_by }}{% endif %}
+        <div style="font-size:12px;color:#475569;border-top:1px solid rgba(255,255,255,0.04);padding-top:8px;margin-top:4px;">
+          Removed {{ asset.removed_date or '—' }}{% if asset.get('removed_by') %} · {{ asset.removed_by }}{% endif %}
           {% if asset.get('removal_notes') %}<br><span style="color:#334155;">{{ asset.removal_notes }}</span>{% endif %}
         </div>
       </a>
@@ -498,6 +553,11 @@
     const el = document.getElementById('count-' + cat);
     if (el) el.textContent = categoryCounts[cat] || 0;
   });
+
+  function toggleCard(assetId) {
+    const card = document.getElementById('card-' + assetId);
+    card.classList.toggle('expanded');
+  }
 
   function setTab(tab) {
     // Update button states
