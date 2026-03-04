@@ -176,6 +176,22 @@
     .result-panel.fail .result-title { color: #f87171; }
     .result-sub { font-size: 14px; color: #94a3b8; }
 
+    /* Known operative banner */
+    .operative-banner {
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .operative-banner .op-name { font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .operative-banner .op-co   { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .btn-switch { font-size: 11px; color: #475569; background: none; border: none; cursor: pointer; text-decoration: underline; flex-shrink: 0; }
+
     /* Hire company banner */
     .hire-banner {
       background: rgba(255,255,255,0.03);
@@ -258,8 +274,17 @@
       <textarea class="field-textarea" id="faultDesc" placeholder="Describe the defect…" oninput="updateSubmit()"></textarea>
     </div>
 
-    <!-- Operator name -->
-    <div class="field-block">
+    <!-- Known operative banner (shown if localStorage has name) -->
+    <div class="operative-banner" id="operativeBanner" style="display:none;">
+      <div>
+        <div class="op-name" id="opNameDisplay"></div>
+        <div class="op-co" id="opCoDisplay"></div>
+      </div>
+      <button class="btn-switch" onclick="clearOperative()">Not you?</button>
+    </div>
+
+    <!-- Operator name fields (shown if no localStorage name) -->
+    <div class="field-block" id="operatorFields">
       <div class="field-label">Your Name (Required)</div>
       <input type="text" class="field-input" id="operatorName" placeholder="Full name" oninput="updateSubmit()" style="margin-bottom:12px;">
       <div class="field-label">Company (Optional)</div>
@@ -277,6 +302,30 @@
 <script>
   const assetId = "{{ asset.id }}";
   let selectedResult = null;
+  let storedName = '';
+  let storedCompany = '';
+
+  // ── Load operative from localStorage ──────────────────────────────────────
+  (function() {
+    storedName    = localStorage.getItem('certify_name') || '';
+    storedCompany = localStorage.getItem('certify_company') || '';
+    if (storedName) {
+      document.getElementById('operativeBanner').style.display = 'flex';
+      document.getElementById('operatorFields').style.display  = 'none';
+      document.getElementById('opNameDisplay').textContent = '👤 ' + storedName;
+      document.getElementById('opCoDisplay').textContent   = storedCompany || '';
+    }
+  })();
+
+  function clearOperative() {
+    storedName = '';
+    storedCompany = '';
+    localStorage.removeItem('certify_name');
+    localStorage.removeItem('certify_company');
+    document.getElementById('operativeBanner').style.display = 'none';
+    document.getElementById('operatorFields').style.display  = 'block';
+    updateSubmit();
+  }
 
   function selectResult(r) {
     selectedResult = r;
@@ -287,7 +336,7 @@
   }
 
   function updateSubmit() {
-    const name  = document.getElementById('operatorName').value.trim();
+    const name  = storedName || document.getElementById('operatorName').value.trim();
     const fault = document.getElementById('faultDesc').value.trim();
     const btn   = document.getElementById('submitBtn');
     const hint  = document.getElementById('hintText');
@@ -296,7 +345,7 @@
       btn.disabled = true;
       btn.className = 'btn-submit';
       btn.textContent = 'Select Pass or Fail';
-      hint.textContent = 'Select Pass or Fail and enter your name';
+      hint.textContent = 'Select Pass or Fail to continue';
       return;
     }
 
@@ -316,8 +365,8 @@
   }
 
   async function submitCheck() {
-    const name    = document.getElementById('operatorName').value.trim();
-    const company = document.getElementById('companyName').value.trim();
+    const name    = storedName    || document.getElementById('operatorName').value.trim();
+    const company = storedCompany || document.getElementById('companyName').value.trim();
     const fault   = document.getElementById('faultDesc').value.trim();
     const btn     = document.getElementById('submitBtn');
 
