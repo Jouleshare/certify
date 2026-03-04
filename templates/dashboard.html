@@ -130,8 +130,82 @@
     .asset-card.status-overdue { border-left: 3px solid #fbbf24; }
     .asset-card.status-active { border-left: 3px solid #38bdf8; }
     .asset-card.status-clear { border-left: 3px solid #34d399; }
-    .asset-card.status-off_hired { border-left: 3px solid #475569; opacity: 0.7; }
+    .asset-card.status-off_hired { border-left: 3px solid #3b82f6; opacity: 0.75; }
     .asset-card.status-disposed { border-left: 3px solid #334155; opacity: 0.5; }
+
+    /* ── The Skip ─────────────────────────────────────── */
+    .skip-zone {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(251,191,36,0.03), rgba(251,191,36,0.03) 12px,
+        transparent 12px, transparent 24px
+      );
+      border: 2px dashed rgba(251,191,36,0.28);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 36px;
+    }
+    .skip-zone-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .skip-zone-title { font-size:17px; font-weight:800; color:#fbbf24; }
+    .skip-zone-count { font-size:12px; color:#78350f; background:rgba(251,191,36,0.1); padding:2px 10px; border-radius:20px; }
+    .skip-zone-sub { font-size:12px; color:#64748b; margin-bottom:16px; }
+    .skip-card {
+      background: rgba(15,23,42,0.65);
+      border: 1px solid rgba(251,191,36,0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      opacity: 0.75;
+    }
+    .skip-card-name { font-size:14px; font-weight:700; color:#64748b; text-decoration:line-through; }
+    .skip-card-meta { font-size:12px; color:#334155; margin-top:2px; }
+    .skip-icon { font-size:1.4rem; flex-shrink:0; }
+
+    /* ── The Depot ─────────────────────────────────────── */
+    .depot-zone {
+      background: linear-gradient(135deg, rgba(30,42,71,0.5) 0%, rgba(15,23,42,0.3) 100%);
+      border: 1px solid rgba(59,130,246,0.2);
+      border-top: 3px solid rgba(59,130,246,0.35);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 24px;
+    }
+    .depot-zone-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .depot-zone-title { font-size:17px; font-weight:800; color:#93c5fd; }
+    .depot-zone-count { font-size:12px; color:#1e3a8a; background:rgba(59,130,246,0.1); padding:2px 10px; border-radius:20px; color:#93c5fd; }
+    .depot-zone-sub { font-size:12px; color:#64748b; margin-bottom:16px; }
+    .depot-card {
+      background: rgba(15,23,42,0.5);
+      border: 1px solid rgba(59,130,246,0.12);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .depot-card-info { flex:1; min-width:0; }
+    .depot-card-name { font-size:14px; font-weight:700; color:#94a3b8; }
+    .depot-card-meta { font-size:12px; color:#475569; margin-top:2px; }
+    .depot-icon { font-size:1.4rem; flex-shrink:0; }
+    .btn-return {
+      background: rgba(59,130,246,0.1);
+      color: #60a5fa;
+      border: 1px solid rgba(59,130,246,0.25);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      flex-shrink:0;
+      white-space:nowrap;
+      text-decoration:none;
+      display:inline-block;
+    }
+    .btn-return:hover { background:rgba(59,130,246,0.2); }
 
     /* Collapsed row — always visible */
     .card-collapsed {
@@ -630,45 +704,56 @@
   </div>
   {% endif %}
 
-  <!-- Off Site section -->
-  {% if off_site %}
-  <div style="margin-top:40px;">
-    <div class="section-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleOffSite()">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span class="section-title" style="color:#475569;">Off Site</span>
-        <span style="font-size:12px;color:#334155;background:rgba(255,255,255,0.04);padding:2px 8px;border-radius:20px;">{{ off_site|length }} removed</span>
+  <!-- ── The Depot — off-hired plant back at base ──────────────────────── -->
+  {% set depot_items = off_site | selectattr('computed_status', 'equalto', 'off_hired') | list %}
+  {% if depot_items %}
+  <div class="depot-zone">
+    <div class="depot-zone-header">
+      <div class="depot-zone-title">🏗️ The Depot</div>
+      <span class="depot-zone-count">{{ depot_items|length }} unit{{ 's' if depot_items|length != 1 }}</span>
+    </div>
+    <div class="depot-zone-sub">Back at base. Resting between jobs.</div>
+    {% for asset in depot_items %}
+    {% set type_info = asset.type_info %}
+    <div class="depot-card" id="depot-{{ asset.id }}">
+      <div class="depot-icon">
+        {% if type_info.category == 'Lifting Equipment' %}🏗️
+        {% elif type_info.category == 'Lifting Accessories' %}🔗
+        {% else %}⚙️{% endif %}
       </div>
-      <button id="offSiteChevron" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:6px;color:#475569;font-size:12px;padding:4px 10px;cursor:pointer;transition:all 0.15s;">
-        Show ▼
-      </button>
-    </div>
-    <div id="offSiteGrid" style="display:none;margin-top:16px;">
-    <div class="asset-grid">
-      {% for asset in off_site %}
-      {% set status = asset.computed_status %}
-      {% set type_info = asset.type_info %}
-      <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}" style="padding:14px 16px;gap:10px;">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:#64748b;">{{ asset.name }}</div>
-            <div style="font-size:12px;color:#475569;margin-top:2px;">{{ asset.serial }}</div>
-          </div>
-          <span class="status-badge badge-{{ status }}">
-            {% if status == 'off_hired' %}↩ Off-Hired{% elif status == 'disposed' %}🗑 Disposed{% endif %}
-          </span>
+      <div class="depot-card-info">
+        <div class="depot-card-name">{{ asset.name }}</div>
+        <div class="depot-card-meta">
+          {{ asset.serial or '—' }}
+          {% if asset.site %} · {{ asset.site }}{% endif %}
+          <span style="margin-left:6px;padding:1px 7px;border-radius:10px;background:rgba(59,130,246,0.1);color:#60a5fa;font-size:11px;font-weight:700;">{{ type_info.label }}</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          <span class="type-badge {% if type_info.category == 'Lifting Accessories' %}cat-lifting-acc{% elif type_info.category == 'Lifting Equipment' %}cat-lifting-eq{% else %}cat-work-eq{% endif %}">{{ type_info.label }}</span>
-          <span class="reg-badge">{{ asset.regulation }}</span>
-        </div>
-        <div style="font-size:12px;color:#475569;border-top:1px solid rgba(255,255,255,0.04);padding-top:8px;margin-top:4px;">
-          Removed {{ asset.removed_date or '—' }}{% if asset.get('removed_by') %} · {{ asset.removed_by }}{% endif %}
-          {% if asset.get('removal_notes') %}<br><span style="color:#334155;">{{ asset.removal_notes }}</span>{% endif %}
-        </div>
-      </a>
-      {% endfor %}
+      </div>
+      <button class="btn-return" onclick="returnToSite('{{ asset.id }}', this)">↩ Return to site</button>
     </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── The Skip — disposed items, gone for good ───────────────────────── -->
+  {% set skip_items = off_site | selectattr('computed_status', 'equalto', 'disposed') | list %}
+  {% if skip_items %}
+  <div class="skip-zone">
+    <div class="skip-zone-header">
+      <div class="skip-zone-title">🗑️ The Skip</div>
+      <span class="skip-zone-count">{{ skip_items|length }} item{{ 's' if skip_items|length != 1 }}</span>
     </div>
+    <div class="skip-zone-sub">These had a good run. Gone but on the record.</div>
+    {% for asset in skip_items %}
+    {% set type_info = asset.type_info %}
+    <div class="skip-card">
+      <div class="skip-icon">🗑️</div>
+      <div style="flex:1;min-width:0;">
+        <div class="skip-card-name">{{ asset.name }}</div>
+        <div class="skip-card-meta">{{ asset.serial or '—' }} · {{ type_info.label }}</div>
+      </div>
+    </div>
+    {% endfor %}
   </div>
   {% endif %}
 
@@ -744,13 +829,32 @@
   }
 
   // ── Misc ────────────────────────────────────────────────────────────────────
-  function toggleOffSite() {
-    const grid = document.getElementById('offSiteGrid');
-    const btn  = document.getElementById('offSiteChevron');
-    const visible = grid.style.display !== 'none';
-    grid.style.display = visible ? 'none' : 'block';
-    btn.textContent = visible ? 'Show ▼' : 'Hide ▲';
-    btn.style.color  = visible ? '#475569' : '#94a3b8';
+  async function returnToSite(assetId, btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Returning…';
+    try {
+      await fetch(`/asset/${assetId}/restore`, { method: 'POST' });
+      const card = document.getElementById(`depot-${assetId}`);
+      if (card) {
+        card.style.transition = 'opacity 0.4s, transform 0.4s';
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(20px)';
+        setTimeout(() => {
+          card.remove();
+          const remaining = document.querySelectorAll('.depot-card').length;
+          if (remaining === 0) {
+            const zone = document.querySelector('.depot-zone');
+            if (zone) { zone.style.transition='opacity 0.3s'; zone.style.opacity='0'; setTimeout(()=>zone.remove(),300); }
+          } else {
+            const sub = document.querySelector('.depot-zone-count');
+            if (sub) sub.textContent = `${remaining} unit${remaining!==1?'s':''}`;
+          }
+        }, 420);
+      }
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = '↩ Return to site';
+    }
   }
 
   function toggleCard(assetId) {

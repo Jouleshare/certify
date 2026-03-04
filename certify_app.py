@@ -1170,6 +1170,22 @@ def remove_from_site(asset_id):
     save_data(data)
     return redirect(url_for("dashboard"))
 
+@app.route("/asset/<asset_id>/restore", methods=["POST"])
+def restore_asset(asset_id):
+    """Return an off-hired asset to active — JSON response for dashboard fetch."""
+    data = load_data()
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "clear"
+            a.pop("removed_by", None)
+            a.pop("removed_date", None)
+            a.pop("removal_notes", None)
+            a.pop("removal_reason", None)
+            break
+    save_data(data)
+    return jsonify({"success": True})
+
+
 @app.route("/asset/<asset_id>/reinstate", methods=["POST"])
 def reinstate_asset(asset_id):
     """Bring an asset back on site."""
