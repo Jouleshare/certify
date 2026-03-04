@@ -437,6 +437,9 @@ def calc_runtime(asset_id, sessions):
 
 def compute_status(asset):
     """Recompute overdue status based on today's date."""
+    # Off-site statuses take priority — don't recompute
+    if asset.get("status") in ("off_hired", "disposed"):
+        return asset["status"]
     data = load_data()
     # Check if there's an active session
     active = next((s for s in data["sessions"]
@@ -483,9 +486,13 @@ def dashboard():
 
     hire_companies = {h["id"]: h for h in data.get("hire_companies", [])}
 
+    on_site = [a for a in enriched if a["computed_status"] not in ("off_hired", "disposed")]
+    off_site = [a for a in enriched if a["computed_status"] in ("off_hired", "disposed")]
+
     return render_template("dashboard.html",
-                           assets=enriched,
-                           total=total,
+                           assets=on_site,
+                           off_site=off_site,
+                           total=len(on_site),
                            active_count=active_count,
                            flagged_count=flagged_count,
                            due_count=due_count,
@@ -568,6 +575,7 @@ def asset_detail(asset_id):
                            inspections=inspections,
                            runtime=runtime,
                            hire_company=hire_company,
+                           today=today_str(),
                            equipment_types=EQUIPMENT_TYPES)
 
 @app.route("/asset/<asset_id>/delete", methods=["POST"])
@@ -688,6 +696,47 @@ def session_end(session_id):
 
     save_data(data)
     return redirect(url_for("asset_detail", asset_id=session["asset_id"]))
+
+@app.route("/asset/<asset_id>/remove-from-site", methods=["POST"])
+def remove_from_site(asset_id):
+    data = load_data()
+    reason = request.form.get("reason", "off_hired")  # off_hired | disposed
+    removed_by = request.form.get("removed_by", "")
+    notes = request.form.get("notes", "")
+    removed_date = request.form.get("removed_date", today_str())
+
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = reason
+            a["removed_by"] = removed_by
+            a["removed_date"] = removed_date
+            a["removal_notes"] = notes
+            a["removal_reason"] = reason
+            break
+
+    # End any active sessions for this asset
+    for s in data["sessions"]:
+        if s["asset_id"] == asset_id and s["status"] == "active":
+            s["status"] = "completed"
+            s["end_time"] = now_iso()
+
+    save_data(data)
+    return redirect(url_for("dashboard"))
+
+@app.route("/asset/<asset_id>/reinstate", methods=["POST"])
+def reinstate_asset(asset_id):
+    """Bring an asset back on site."""
+    data = load_data()
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "clear"
+            a.pop("removed_by", None)
+            a.pop("removed_date", None)
+            a.pop("removal_notes", None)
+            a.pop("removal_reason", None)
+            break
+    save_data(data)
+    return redirect(url_for("dashboard"))
 
 @app.route("/asset/<asset_id>/inspection", methods=["POST"])
 def log_inspection(asset_id):

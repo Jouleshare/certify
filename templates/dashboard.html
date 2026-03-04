@@ -132,6 +132,8 @@
     .asset-card.status-overdue { border-left: 3px solid #fbbf24; }
     .asset-card.status-active { border-left: 3px solid #38bdf8; }
     .asset-card.status-clear { border-left: 3px solid #34d399; }
+    .asset-card.status-off_hired { border-left: 3px solid #475569; opacity: 0.7; }
+    .asset-card.status-disposed { border-left: 3px solid #334155; opacity: 0.5; }
 
     .card-top {
       display: flex;
@@ -165,6 +167,8 @@
     .badge-active { background: rgba(56,189,248,0.15); color: #38bdf8; }
     .badge-flagged { background: rgba(248,113,113,0.15); color: #f87171; }
     .badge-overdue { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .badge-off_hired { background: rgba(148,163,184,0.12); color: #94a3b8; }
+    .badge-disposed { background: rgba(100,116,139,0.12); color: #64748b; }
 
     .card-meta {
       display: flex;
@@ -436,6 +440,44 @@
     <h3>No assets registered yet</h3>
     <p>Add your first piece of plant to get started.</p>
     <a href="/asset/new" class="btn-add" style="display:inline-flex;margin-top:20px;">+ Add Asset</a>
+  </div>
+  {% endif %}
+
+  <!-- Off Site section -->
+  {% if off_site %}
+  <div style="margin-top:40px;">
+    <div class="section-header" style="margin-bottom:16px;">
+      <span class="section-title" style="color:#475569;">Off Site</span>
+      <span style="font-size:12px;color:#334155;">{{ off_site|length }} removed</span>
+    </div>
+    <div class="asset-grid">
+      {% for asset in off_site %}
+      {% set status = asset.computed_status %}
+      {% set type_info = asset.type_info %}
+      <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}">
+        <div class="card-top">
+          <div>
+            <div class="asset-name" style="color:#64748b;">{{ asset.name }}</div>
+            <div class="asset-serial">{{ asset.serial }}</div>
+          </div>
+          <span class="status-badge badge-{{ status }}">
+            {% if status == 'off_hired' %}↩ Off-Hired
+            {% elif status == 'disposed' %}🗑 Disposed
+            {% endif %}
+          </span>
+        </div>
+        <div class="card-meta">
+          <span class="type-badge {% if type_info.category == 'Lifting Accessories' %}cat-lifting-acc{% elif type_info.category == 'Lifting Equipment' %}cat-lifting-eq{% else %}cat-work-eq{% endif %}">{{ type_info.label }}</span>
+          <span class="reg-badge">{{ asset.regulation }}</span>
+        </div>
+        <div style="font-size:12px;color:#475569;border-top:1px solid rgba(255,255,255,0.04);padding-top:10px;margin-top:4px;">
+          Removed {{ asset.removed_date or '—' }}
+          {% if asset.get('removed_by') %} · {{ asset.removed_by }}{% endif %}
+          {% if asset.get('removal_notes') %}<br><span style="color:#334155;">{{ asset.removal_notes }}</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
   </div>
   {% endif %}
 

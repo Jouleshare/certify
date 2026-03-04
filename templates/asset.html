@@ -295,6 +295,8 @@
       font-size: 13px;
     }
 
+    .hidden { display: none !important; }
+
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
       main { padding: 16px; }
@@ -351,8 +353,18 @@
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
-        <a href="/check/{{ asset.id }}" class="btn-check-now">📋 Run Check</a>
-        <form method="POST" action="/asset/{{ asset.id }}/delete" onsubmit="return confirm('Delete this asset? This cannot be undone.')">
+        {% if asset.computed_status in ('off_hired', 'disposed') %}
+          <form method="POST" action="/asset/{{ asset.id }}/reinstate">
+            <button type="submit" class="btn-check-now" style="background:#34d399;color:#0f172a;">↩ Reinstate to Site</button>
+          </form>
+        {% else %}
+          <a href="/check/{{ asset.id }}" class="btn-check-now">📋 Run Check</a>
+          <button onclick="document.getElementById('removePanel').classList.toggle('hidden')" type="button"
+            style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
+            Remove from Site
+          </button>
+        {% endif %}
+        <form method="POST" action="/asset/{{ asset.id }}/delete" onsubmit="return confirm('Delete this asset permanently? This cannot be undone.')">
           <button type="submit" class="btn-delete">Delete</button>
         </form>
       </div>
@@ -398,6 +410,63 @@
     </div>
     <form method="POST" action="/session/{{ active_session.id }}/end">
       <button type="submit" class="btn-end">End Session</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Off-site banner -->
+  {% if asset.computed_status == 'off_hired' %}
+  <div style="background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.2);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#94a3b8;margin-bottom:4px;">↩ Off-Hired — Removed from Site</div>
+      <div style="font-size:13px;color:#64748b;">Removed {{ asset.removed_date or '—' }}{% if asset.get('removed_by') %} by {{ asset.removed_by }}{% endif %}{% if asset.get('removal_notes') %} · {{ asset.removal_notes }}{% endif %}</div>
+    </div>
+    <form method="POST" action="/asset/{{ asset.id }}/reinstate">
+      <button type="submit" style="background:#34d399;color:#0f172a;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">↩ Reinstate to Site</button>
+    </form>
+  </div>
+  {% elif asset.computed_status == 'disposed' %}
+  <div style="background:rgba(100,116,139,0.08);border:1px solid rgba(100,116,139,0.15);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#64748b;margin-bottom:4px;">🗑 Disposed from Project</div>
+      <div style="font-size:13px;color:#475569;">Removed {{ asset.removed_date or '—' }}{% if asset.get('removed_by') %} by {{ asset.removed_by }}{% endif %}{% if asset.get('removal_notes') %} · {{ asset.removal_notes }}{% endif %}</div>
+    </div>
+    <form method="POST" action="/asset/{{ asset.id }}/reinstate">
+      <button type="submit" style="background:rgba(52,211,153,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.2);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">↩ Reinstate to Site</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Remove from site panel -->
+  {% if asset.computed_status not in ('off_hired', 'disposed') %}
+  <div id="removePanel" class="hidden" style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:20px 24px;margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:16px;">Remove from Site</div>
+    <form method="POST" action="/asset/{{ asset.id }}/remove-from-site">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Reason</label>
+          <select name="reason" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;font-size:14px;color:#f1f5f9;font-family:inherit;">
+            <option value="off_hired">Off-Hired — returned to hire company</option>
+            <option value="disposed">Disposed from project</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Removed By</label>
+          <input type="text" name="removed_by" placeholder="Your name" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;font-size:14px;color:#f1f5f9;font-family:inherit;">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Date Removed</label>
+          <input type="date" name="removed_date" value="{{ today }}" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;font-size:14px;color:#f1f5f9;font-family:inherit;">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Notes (optional)</label>
+          <input type="text" name="notes" placeholder="e.g. Returned to Nationwide Platforms depot" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;font-size:14px;color:#f1f5f9;font-family:inherit;">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" style="background:#fbbf24;color:#0f172a;border:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">Confirm Removal</button>
+        <button type="button" onclick="document.getElementById('removePanel').classList.add('hidden')" style="background:transparent;color:#64748b;border:1px solid rgba(255,255,255,0.1);padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;">Cancel</button>
+      </div>
     </form>
   </div>
   {% endif %}
