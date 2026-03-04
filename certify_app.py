@@ -270,7 +270,16 @@ EQUIPMENT_TYPES = {
         "inspection_interval_months": 6,
         "category": "Lifting Equipment",
         "weekly_checklist": [
-            "⏳ Awaiting weekly inspection sheet — update via Hire Companies checklist manager"
+            "Drive platform to top of mast and check for any unusual noises, vibrations or behaviour",
+            "Check each tie assembly's condition and possible movement during travel",
+            "Check rack and pinions work well and are well lubricated",
+            "Check the condition of all bolt and tie bolt fixings, including any goal post tie arrangements",
+            "Carry out an operational check — confirm platform stops promptly, level and without slipping when directional control is released",
+            "Check the condition and connections of the chassis, decks, mast sections, drive unit and platform modules for damage",
+            "Check the motor brake for any visual signs of burning or wear — look for carbon or burning residue around motor covers",
+            "Check that the safety device is clean and free from debris, and is clear to operate",
+            "Check that the drive unit gearboxes and seals are free of oil leaks",
+            "Confirm equipment is installed correctly and safe to operate"
         ],
         "checklist": [
             "Check brake levers are on machine (2 for twin mast, 1 for single) — drive up to first tie and function test emergency brake release",
