@@ -77,6 +77,7 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Accessories",
+        "disposable": True,
         "checklist": [
             "Check for cuts, tears or fraying",
             "Check for chemical damage or discolouration",
@@ -91,6 +92,7 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Accessories",
+        "disposable": True,
         "checklist": [
             "Check outer sleeve for damage or cuts",
             "Check colour coding matches WLL label",
@@ -104,6 +106,7 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Accessories",
+        "disposable": False,
         "checklist": [
             "Check each link for cracks or deformation",
             "Check hooks for deformation and wear",
@@ -117,6 +120,7 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Accessories",
+        "disposable": False,
         "checklist": [
             "Check body for cracks or deformation",
             "Check pin for straightness and wear",
@@ -130,6 +134,7 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Accessories",
+        "disposable": False,
         "checklist": [
             "Check thread condition — no damage or stripping",
             "Check eye for cracks or deformation",
@@ -776,9 +781,12 @@ def check_page(asset_id):
         hc_id = asset.get("hire_company_id")
         if hc_id:
             hire_company = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+        eq_info    = EQUIPMENT_TYPES.get(asset["type"], {})
+        disposable = eq_info.get("disposable", False)
         return render_template("check_accessory.html",
                                asset=asset,
-                               hire_company=hire_company)
+                               hire_company=hire_company,
+                               disposable=disposable)
 
     active_session = next((s for s in data["sessions"]
                            if s["asset_id"] == asset_id and s["status"] == "active"), None)

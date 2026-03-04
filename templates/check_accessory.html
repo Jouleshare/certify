@@ -175,6 +175,7 @@
     .result-panel.pass .result-title { color: #34d399; }
     .result-panel.fail .result-title { color: #f87171; }
     .result-sub { font-size: 14px; color: #94a3b8; }
+    .result-countdown { font-size: 12px; color: #475569; margin-top: 16px; }
 
     /* Known operative banner */
     .operative-banner {
@@ -219,11 +220,25 @@
     <div class="result-icon">✅</div>
     <div class="result-title">Marked Clear</div>
     <div class="result-sub" id="resultPassMsg">Item confirmed fit for use.</div>
+    <div class="result-countdown" id="countdownPass"></div>
   </div>
-  <div class="result-panel fail" id="resultFail">
-    <div class="result-icon">🚫</div>
-    <div class="result-title">Fault Reported</div>
-    <div class="result-sub">Item flagged. Hire company has been notified.</div>
+
+  <!-- Fail: disposable (slings) -->
+  <div class="result-panel fail" id="resultFailDisposable" {% if not disposable %}style="display:none"{% endif %}>
+    <div class="result-icon">🗑️</div>
+    <div class="result-title" style="color:#f87171;">Remove &amp; Dispose</div>
+    <div class="result-sub"><strong>This item must be disposed of immediately.</strong><br>Do not return it to the store. Cut or destroy the sling so it cannot be reused.</div>
+    <div class="result-sub" style="margin-top:10px;color:#64748b;">Hire company has been notified.</div>
+    <div class="result-countdown" id="countdownFailDisposable"></div>
+  </div>
+
+  <!-- Fail: reusable (chains, shackles, eyebolts) -->
+  <div class="result-panel fail" id="resultFailReusable" {% if disposable %}style="display:none"{% endif %}>
+    <div class="result-icon">⛔</div>
+    <div class="result-title" style="color:#f87171;">Remove From Service</div>
+    <div class="result-sub"><strong>Take this item out of service immediately.</strong><br>Tag it and return to the hire company for inspection and re-certification before it can be used again.</div>
+    <div class="result-sub" style="margin-top:10px;color:#64748b;">Hire company has been notified.</div>
+    <div class="result-countdown" id="countdownFailReusable"></div>
   </div>
 
   <!-- Asset header -->
@@ -386,32 +401,33 @@
       document.getElementById('assetHeader').style.display = 'none';
       document.getElementById('checkForm').style.display = 'none';
 
+      // Pick result panel
+      let resultPanel;
+      const isDisposable = {{ 'true' if disposable else 'false' }};
       if (data.status === 'clear') {
-        document.getElementById('resultPass').style.display = 'block';
+        resultPanel = document.getElementById('resultPass');
         document.getElementById('resultPassMsg').textContent =
           `Marked clear by ${data.operator}. Item is fit for use.`;
       } else {
-        document.getElementById('resultFail').style.display = 'block';
+        resultPanel = isDisposable
+          ? document.getElementById('resultFailDisposable')
+          : document.getElementById('resultFailReusable');
       }
+      resultPanel.style.display = 'block';
 
-      // Auto-return to store if we came from one
+      // Always auto-return — store URL if available, otherwise go back
       const returnUrl = localStorage.getItem('certify_store_return');
-      if (returnUrl) {
-        localStorage.removeItem('certify_store_return');
-        let secs = 2;
-        const countdown = document.createElement('p');
-        countdown.style.cssText = 'font-size:13px;color:#475569;text-align:center;margin-top:16px;';
-        countdown.textContent = `Returning to store in ${secs}s…`;
-        (data.status === 'clear'
-          ? document.getElementById('resultPass')
-          : document.getElementById('resultFail')
-        ).appendChild(countdown);
-        const t = setInterval(() => {
-          secs--;
-          if (secs <= 0) { clearInterval(t); window.location.href = returnUrl; }
-          else countdown.textContent = `Returning to store in ${secs}s…`;
-        }, 1000);
-      }
+      if (returnUrl) localStorage.removeItem('certify_store_return');
+      const dest = returnUrl || document.referrer || '/';
+
+      const cdEl = resultPanel.querySelector('.result-countdown');
+      let secs = 2;
+      cdEl.textContent = `Returning to store in ${secs}s…`;
+      const t = setInterval(() => {
+        secs--;
+        if (secs <= 0) { clearInterval(t); window.location.href = dest; }
+        else cdEl.textContent = `Returning to store in ${secs}s…`;
+      }, 1000);
     } catch(e) {
       btn.disabled = false;
       btn.textContent = selectedResult === 'pass' ? 'Mark as Clear ✓' : 'Report Fault ✕';

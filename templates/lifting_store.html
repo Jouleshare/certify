@@ -254,7 +254,36 @@
     <button class="chip chip-clear" onclick="setChip('clear',this)">✓ Clear</button>
   </div>
 
-  <!-- Accessory list -->
+  <!-- ⚠ Needs Attention — flagged/overdue pinned at top -->
+  {% set attention = [] %}
+  {% for type_label, items in by_type.items() %}
+    {% for acc in items %}{% if acc.computed_status in ('flagged','overdue') %}{% if attention.append(acc) %}{% endif %}{% endif %}{% endfor %}
+  {% endfor %}
+  {% if attention %}
+  <div id="attentionSection" style="margin-bottom:22px;">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#f87171;padding:0 4px;margin-bottom:8px;">⚠ Needs Attention ({{ attention|length }})</div>
+    {% for acc in attention %}
+    <a href="/check/{{ acc.id }}" class="acc-row status-{{ acc.computed_status }}"
+       onclick="localStorage.setItem('certify_store_return', window.location.href)"
+       data-name="{{ acc.name | lower }}"
+       data-serial="{{ (acc.serial or '') | lower }}"
+       data-status="{{ acc.computed_status }}"
+       style="border-left-width:4px;">
+      <div class="acc-info">
+        <div class="acc-name">{{ acc.name }}</div>
+        <div class="acc-serial">{{ acc.serial or '—' }} · {{ acc.type_info.get('label','') }}</div>
+      </div>
+      <span class="acc-status badge-{{ acc.computed_status }}">
+        {% if acc.computed_status == 'flagged' %}✕ Out of Service
+        {% elif acc.computed_status == 'overdue' %}⚠ Exam Overdue{% endif %}
+      </span>
+      <span class="acc-arrow">›</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Full accessory list -->
   <div id="accessoryList">
     {% for type_label, items in by_type.items() %}
     <div class="type-group" data-group="{{ type_label }}">
@@ -271,7 +300,7 @@
         </div>
         <span class="acc-status badge-{{ acc.computed_status }}">
           {% if acc.computed_status == 'clear' %}✓ Clear
-          {% elif acc.computed_status == 'flagged' %}✕ Flagged
+          {% elif acc.computed_status == 'flagged' %}✕ Out of Service
           {% elif acc.computed_status == 'overdue' %}⚠ Overdue
           {% else %}{{ acc.computed_status | title }}{% endif %}
         </span>
@@ -353,7 +382,7 @@
 
 <script>
   const siteSlug = "{{ site_slug }}";
-  const rows = Array.from(document.querySelectorAll('.acc-row'));
+  const rows = Array.from(document.querySelectorAll('#accessoryList .acc-row, #attentionSection .acc-row'));
   let activeStatus = 'all';
 
   // ── Gate / operative identity ──────────────────────────────────────────────
