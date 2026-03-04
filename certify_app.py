@@ -1281,6 +1281,33 @@ def hire_company_edit(hc_id):
         return redirect(url_for("hire_companies"))
     return render_template("hire_company_form.html", hc=hc, action=f"/hire-companies/{hc_id}/edit", title="Edit Hire Company")
 
+@app.route("/hire-companies/<hc_id>/merge", methods=["POST"])
+def hire_company_merge(hc_id):
+    """Merge source hire company into target — reassign all assets, delete source."""
+    target_id = request.form.get("target_id", "").strip()
+    if not target_id or target_id == hc_id:
+        return jsonify({"success": False, "error": "Invalid target"}), 400
+
+    data = load_data()
+    source = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    target = next((h for h in data.get("hire_companies", []) if h["id"] == target_id), None)
+    if not source or not target:
+        return jsonify({"success": False, "error": "Company not found"}), 404
+
+    # Reassign all assets from source to target
+    reassigned = 0
+    for a in data["assets"]:
+        if a.get("hire_company_id") == hc_id:
+            a["hire_company_id"] = target_id
+            reassigned += 1
+
+    # Delete the source company
+    data["hire_companies"] = [h for h in data["hire_companies"] if h["id"] != hc_id]
+    save_data(data)
+
+    return jsonify({"success": True, "reassigned": reassigned})
+
+
 @app.route("/hire-companies/<hc_id>/delete", methods=["POST"])
 def hire_company_delete(hc_id):
     data = load_data()

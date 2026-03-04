@@ -30,8 +30,28 @@
     .asset-count strong { color: #94a3b8; }
     .btn-delete { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.15); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .btn-delete:hover { background: rgba(248,113,113,0.2); }
+    .btn-merge { background: rgba(168,85,247,0.1); color: #c084fc; border: 1px solid rgba(168,85,247,0.2); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-merge:hover { background: rgba(168,85,247,0.2); }
     .empty-state { text-align: center; padding: 60px 20px; color: #475569; }
     .empty-state h3 { font-size: 18px; margin-bottom: 8px; color: #64748b; }
+
+    /* Merge modal */
+    .modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:400;display:none;align-items:center;justify-content:center;padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;max-width:440px;width:100%; }
+    .modal-title { font-size:18px;font-weight:800;color:#f1f5f9;margin-bottom:6px; }
+    .modal-sub { font-size:13px;color:#64748b;margin-bottom:22px;line-height:1.5; }
+    .modal-label { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin-bottom:8px; }
+    .modal-select { width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 14px;font-size:15px;color:#f1f5f9;font-family:inherit;margin-bottom:20px; }
+    .modal-select:focus { outline:none;border-color:#a855f7; }
+    .modal-select option { background:#1e293b; }
+    .modal-warning { background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:12px 14px;font-size:13px;color:#f87171;margin-bottom:20px;line-height:1.5; }
+    .modal-actions { display:flex;gap:10px; }
+    .btn-modal-confirm { flex:1;padding:12px;background:#a855f7;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer; }
+    .btn-modal-confirm:hover { background:#9333ea; }
+    .btn-modal-confirm:disabled { opacity:0.4;cursor:not-allowed; }
+    .btn-modal-cancel { flex:1;padding:12px;background:transparent;color:#64748b;border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer; }
+    .btn-modal-cancel:hover { color:#94a3b8; }
   </style>
 </head>
 <body>
@@ -63,6 +83,7 @@
             📋 Checklists{% if hc.custom_checklists %} <span style="background:#34d399;color:#0f172a;border-radius:4px;padding:1px 5px;font-size:10px;margin-left:3px;">{{ hc.custom_checklists|length }}</span>{% endif %}
           </a>
           <a href="/hire-companies/{{ hc.id }}/edit" style="background:rgba(56,189,248,0.1);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;">Edit</a>
+          <button class="btn-merge" onclick="openMerge('{{ hc.id }}', '{{ hc.name }}', {{ hc.asset_count }})">⇄ Merge</button>
           <form method="POST" action="/hire-companies/{{ hc.id }}/delete" onsubmit="return confirm('Remove {{ hc.name }}?')">
             <button type="submit" class="btn-delete">Remove</button>
           </form>
@@ -78,5 +99,107 @@
   </div>
   {% endif %}
 </main>
+
+<!-- Merge modal -->
+<div class="modal-overlay" id="mergeOverlay" onclick="closeIfOuter(event)">
+  <div class="modal-box">
+    <div class="modal-title">⇄ Merge Hire Company</div>
+    <div class="modal-sub" id="mergeSubtitle"></div>
+
+    <div class="modal-label">Merge into</div>
+    <select class="modal-select" id="mergeTarget" onchange="updateMergeWarning()">
+      <option value="">Select company to keep…</option>
+      {% for hc in companies %}
+      <option value="{{ hc.id }}" data-name="{{ hc.name }}">{{ hc.name }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="modal-warning" id="mergeWarning" style="display:none;"></div>
+
+    <div class="modal-actions">
+      <button class="btn-modal-confirm" id="mergeConfirmBtn" disabled onclick="doMerge()">Merge &amp; Delete Source</button>
+      <button class="btn-modal-cancel" onclick="closeMerge()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let mergeSourceId   = null;
+  let mergeSourceName = null;
+  let mergeSourceCount = 0;
+
+  function openMerge(id, name, count) {
+    mergeSourceId    = id;
+    mergeSourceName  = name;
+    mergeSourceCount = count;
+
+    document.getElementById('mergeSubtitle').textContent =
+      `Select which company to merge "${name}" into. All ${count} asset${count!==1?'s':''} will be reassigned and "${name}" will be permanently deleted.`;
+
+    // Hide source company from the target dropdown
+    const select = document.getElementById('mergeTarget');
+    Array.from(select.options).forEach(opt => {
+      opt.hidden = opt.value === id;
+    });
+    select.value = '';
+    document.getElementById('mergeWarning').style.display = 'none';
+    document.getElementById('mergeConfirmBtn').disabled = true;
+
+    document.getElementById('mergeOverlay').classList.add('open');
+  }
+
+  function closeMerge() {
+    document.getElementById('mergeOverlay').classList.remove('open');
+  }
+
+  function closeIfOuter(e) {
+    if (e.target === document.getElementById('mergeOverlay')) closeMerge();
+  }
+
+  function updateMergeWarning() {
+    const select  = document.getElementById('mergeTarget');
+    const btn     = document.getElementById('mergeConfirmBtn');
+    const warning = document.getElementById('mergeWarning');
+    const opt     = select.options[select.selectedIndex];
+
+    if (!select.value) {
+      warning.style.display = 'none';
+      btn.disabled = true;
+      return;
+    }
+
+    const targetName = opt.dataset.name;
+    warning.innerHTML = `⚠ <strong>${mergeSourceName}</strong> will be deleted. Its ${mergeSourceCount} asset${mergeSourceCount!==1?'s':''} will move to <strong>${targetName}</strong>. Custom checklists on <strong>${mergeSourceName}</strong> will be lost — <strong>${targetName}</strong>'s checklists apply going forward.`;
+    warning.style.display = 'block';
+    btn.disabled = false;
+  }
+
+  async function doMerge() {
+    const targetId = document.getElementById('mergeTarget').value;
+    if (!targetId || !mergeSourceId) return;
+
+    const btn = document.getElementById('mergeConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = 'Merging…';
+
+    try {
+      const fd = new FormData();
+      fd.append('target_id', targetId);
+      const res  = await fetch(`/hire-companies/${mergeSourceId}/merge`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success) {
+        window.location.reload();
+      } else {
+        alert('Merge failed: ' + (data.error || 'Unknown error'));
+        btn.disabled = false;
+        btn.textContent = 'Merge & Delete Source';
+      }
+    } catch(e) {
+      alert('Error. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Merge & Delete Source';
+    }
+  }
+</script>
 </body>
 </html>
