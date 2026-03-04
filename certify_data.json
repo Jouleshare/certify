@@ -51,7 +51,7 @@
       "manufacturer": "Genie",
       "year": "2022",
       "site": "Canary Wharf Phase 2",
-      "status": "active",
+      "status": "clear",
       "last_check": "2026-03-04T07:45:00",
       "last_check_operator": "J. Smith",
       "next_inspection_due": "2026-05-15",
@@ -142,7 +142,7 @@
       "asset_id": "asset-002",
       "operator_name": "J. Smith",
       "start_time": "2026-03-04T07:45:00",
-      "end_time": null,
+      "end_time": "2026-03-04T14:22:07",
       "pre_check_results": [
         {
           "item": "Check platform guardrails are secure",
@@ -186,7 +186,7 @@
         }
       ],
       "flagged_items": [],
-      "status": "active"
+      "status": "completed"
     },
     {
       "id": "sess-002",

@@ -504,10 +504,16 @@
   <!-- Off Site section -->
   {% if off_site %}
   <div style="margin-top:40px;">
-    <div class="section-header" style="margin-bottom:16px;">
-      <span class="section-title" style="color:#475569;">Off Site</span>
-      <span style="font-size:12px;color:#334155;">{{ off_site|length }} removed</span>
+    <div class="section-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleOffSite()">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="section-title" style="color:#475569;">Off Site</span>
+        <span style="font-size:12px;color:#334155;background:rgba(255,255,255,0.04);padding:2px 8px;border-radius:20px;">{{ off_site|length }} removed</span>
+      </div>
+      <button id="offSiteChevron" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:6px;color:#475569;font-size:12px;padding:4px 10px;cursor:pointer;transition:all 0.15s;">
+        Show ▼
+      </button>
     </div>
+    <div id="offSiteGrid" style="display:none;margin-top:16px;">
     <div class="asset-grid">
       {% for asset in off_site %}
       {% set status = asset.computed_status %}
@@ -533,6 +539,7 @@
       </a>
       {% endfor %}
     </div>
+    </div>
   </div>
   {% endif %}
 
@@ -553,6 +560,15 @@
     const el = document.getElementById('count-' + cat);
     if (el) el.textContent = categoryCounts[cat] || 0;
   });
+
+  function toggleOffSite() {
+    const grid = document.getElementById('offSiteGrid');
+    const btn = document.getElementById('offSiteChevron');
+    const visible = grid.style.display !== 'none';
+    grid.style.display = visible ? 'none' : 'block';
+    btn.textContent = visible ? 'Show ▼' : 'Hide ▲';
+    btn.style.color = visible ? '#475569' : '#94a3b8';
+  }
 
   function toggleCard(assetId) {
     const card = document.getElementById('card-' + assetId);
