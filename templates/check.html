@@ -485,10 +485,36 @@
     <div class="result-sub" id="faultDetails">Equipment has been flagged. Site manager has been notified.</div>
   </div>
 
-  <!-- Checklist -->
+  <!-- Weekly checklist (shown only on first scan of the week) -->
+  {% if weekly_needed and weekly_checklist %}
+  <div class="checklist-section" id="weeklyChecklistSection" style="border-color:rgba(251,191,36,0.25);">
+    <div class="checklist-header" style="background:rgba(251,191,36,0.06);">
+      <span class="checklist-title" style="color:#fbbf24;">⭐ Weekly Inspection</span>
+      <span class="checklist-progress"><span class="done" id="weeklyPassCount">0</span>/{{ weekly_checklist|length }} passed</span>
+    </div>
+    <div style="padding:8px 20px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:6px;">
+      {% if 'Standard' not in weekly_checklist_source %}
+      <span style="font-size:11px;background:rgba(251,191,36,0.12);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);padding:2px 8px;border-radius:5px;font-weight:700;">📋 {{ weekly_checklist_source }}</span>
+      {% else %}
+      <span style="font-size:11px;color:#475569;">📋 {{ weekly_checklist_source }}</span>
+      {% endif %}
+    </div>
+    {% for item in weekly_checklist %}
+    <div class="check-item" id="weekly-row-{{ loop.index0 }}" data-index="{{ loop.index0 }}">
+      <div class="check-text">{{ item }}</div>
+      <div class="check-buttons">
+        <button class="btn-check btn-pass" type="button" onclick="setWeeklyCheck({{ loop.index0 }}, true)">PASS</button>
+        <button class="btn-check btn-fail" type="button" onclick="setWeeklyCheck({{ loop.index0 }}, false)">FAIL</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Daily Checklist -->
   <div class="checklist-section" id="checklistSection">
     <div class="checklist-header">
-      <span class="checklist-title">Pre-Use Inspection</span>
+      <span class="checklist-title">{% if weekly_needed and weekly_checklist %}Daily Inspection{% else %}Pre-Use Inspection{% endif %}</span>
       <span class="checklist-progress"><span class="done" id="passCount">0</span>/{{ checklist|length }} passed</span>
     </div>
     <div style="padding:8px 20px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:6px;">
@@ -557,8 +583,23 @@
 
 <script>
   const checklist = {{ checklist | tojson }};
+  const weeklyChecklist = {{ weekly_checklist | tojson }};
+  const weeklyNeeded = {{ 'true' if weekly_needed and weekly_checklist else 'false' }};
   const assetId = "{{ asset.id }}";
   const checks = new Array(checklist.length).fill(null);
+  const weeklyChecks = new Array(weeklyChecklist.length).fill(null);
+
+  function setWeeklyCheck(index, passed) {
+    weeklyChecks[index] = passed;
+    const row = document.getElementById('weekly-row-' + index);
+    row.querySelector('.btn-pass').classList.toggle('selected', passed);
+    row.querySelector('.btn-fail').classList.toggle('selected', !passed);
+    row.classList.toggle('passed', passed);
+    row.classList.toggle('failed', !passed);
+    const done = weeklyChecks.filter(c => c !== null).length;
+    document.getElementById('weeklyPassCount').textContent = weeklyChecks.filter(c => c === true).length;
+    updateButton();
+  }
 
   async function endSession() {
     const btn = event.target;
@@ -713,17 +754,21 @@
     const allAnswered = checks.every(c => c !== null);
     const allPassed = checks.every(c => c === true);
 
+    const weeklyAllAnswered = !weeklyNeeded || weeklyChecks.every(c => c !== null);
+    const weeklyFailCount = weeklyChecks.filter(c => c === false).length;
+
     document.getElementById('passCount').textContent = passCount;
 
     const btn = document.getElementById('submitBtn');
     const hint = document.getElementById('hintText');
+    const totalFail = failCount + weeklyFailCount;
 
-    if (failCount > 0 && allAnswered && name && hasSig) {
+    if (totalFail > 0 && allAnswered && weeklyAllAnswered && name && hasSig) {
       btn.disabled = false;
       btn.className = 'btn-submit btn-fault';
       btn.textContent = 'Report Fault';
-      hint.textContent = failCount + ' item(s) failed — submitting will flag this equipment';
-    } else if (allPassed && name && hasSig) {
+      hint.textContent = totalFail + ' item(s) failed — submitting will flag this equipment';
+    } else if (allPassed && weeklyAllAnswered && weeklyChecks.every(c => c !== false) && name && hasSig) {
       btn.disabled = false;
       btn.className = 'btn-submit btn-start';
       btn.textContent = 'Start Session';
@@ -731,8 +776,9 @@
     } else {
       btn.disabled = true;
       btn.className = 'btn-submit btn-start';
-      btn.textContent = failCount > 0 ? 'Report Fault' : 'Start Session';
-      if (!allAnswered) hint.textContent = 'Complete all checks to continue';
+      btn.textContent = totalFail > 0 ? 'Report Fault' : 'Start Session';
+      if (!weeklyAllAnswered) hint.textContent = 'Complete the weekly checks to continue';
+      else if (!allAnswered) hint.textContent = 'Complete all daily checks to continue';
       else if (!hasSig) hint.textContent = 'Sign below to continue';
       else if (!name) hint.textContent = 'Enter your name to continue';
     }
@@ -749,6 +795,11 @@
     formData.append('company_name', company);
     formData.append('operator_notes', notes);
     formData.append('signature_data', canvas.toDataURL('image/png'));
+
+    if (weeklyNeeded) {
+      formData.append('weekly_submitted', '1');
+      weeklyChecks.forEach((passed, i) => formData.append('weekly_' + i, passed ? 'pass' : 'fail'));
+    }
 
     checks.forEach((passed, i) => formData.append('check_' + i, passed ? 'pass' : 'fail'));
     photoFiles.filter(Boolean).forEach(f => formData.append('photos', f));

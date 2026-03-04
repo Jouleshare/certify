@@ -53,9 +53,9 @@
   <a href="/hire-companies/{{ hc.id }}/checklists" class="back-link">← {{ hc.name }} Checklists</a>
 </header>
 <main>
-  <h1>{{ hc.name }} — {{ eq_label }}</h1>
+  <h1>{{ hc.name }} — {{ eq_label }} {% if checklist_kind == 'weekly' %}<span style="color:#fbbf24;font-size:0.7em;font-weight:600;">⭐ Weekly</span>{% else %}<span style="color:#38bdf8;font-size:0.7em;font-weight:600;">📋 Daily</span>{% endif %}</h1>
   <div class="subtitle">
-    Enter one check item per line. This checklist will be shown to operatives instead of the standard checklist whenever they inspect a {{ eq_label }} on hire from {{ hc.name }}.
+    Enter one check item per line. This {% if checklist_kind == 'weekly' %}weekly{% else %}daily{% endif %} checklist will be shown to operatives instead of the standard checklist whenever they inspect a {{ eq_label }} on hire from {{ hc.name }}.
   </div>
 
   <div class="card">

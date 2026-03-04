@@ -111,9 +111,32 @@
   <div style="color:#475569;font-size:13px;margin-bottom:24px;">No custom checklists set yet. All assets from {{ hc.name }} will use the standard checklists. Add one below to override for a specific equipment type.</div>
   {% endif %}
 
-  <!-- Add a checklist for a new equipment type -->
-  <div class="add-section">
-    <div class="add-section-head">Add or edit custom checklist for an equipment type</div>
+  <!-- Weekly checklists -->
+  <div class="section-label" style="margin-top:32px;">⭐ Weekly Checklists</div>
+  {% if custom_weekly_checklists %}
+  {% for eq_type, items in custom_weekly_checklists.items() %}
+  {% set eq_info = equipment_types.get(eq_type, {}) %}
+  {% set eq_label_safe = eq_info.get('label', eq_type) %}
+  <div class="checklist-card" style="border-color:rgba(251,191,36,0.2);">
+    <div class="checklist-card-info">
+      <div class="checklist-card-type">{{ eq_label_safe }}</div>
+      <div class="checklist-card-count">{{ items|length }} checks · weekly inspection override</div>
+    </div>
+    <div class="checklist-card-actions">
+      <a href="/hire-companies/{{ hc.id }}/checklist/weekly/{{ eq_type }}" class="btn-edit">Edit</a>
+      <form method="POST" action="/hire-companies/{{ hc.id }}/checklist/weekly/{{ eq_type }}/delete" onsubmit="return confirm('Remove weekly checklist for {{ eq_label_safe }}?')">
+        <button type="submit" class="btn-remove">Remove</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div style="color:#475569;font-size:13px;margin-bottom:24px;">No custom weekly checklists set. Add one below to override the standard weekly inspection for a specific equipment type.</div>
+  {% endif %}
+
+  <!-- Add daily checklist -->
+  <div class="add-section" style="margin-top:28px;">
+    <div class="add-section-head">📋 Daily — add or edit custom checklist</div>
     <div class="eq-type-grid">
       {% for eq_type, eq_info in equipment_types.items() %}
       {% set has_custom = eq_type in custom_checklists %}
@@ -126,6 +149,27 @@
           {% if has_custom %}Edit{% else %}+ Add{% endif %}
         </a>
       </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Add weekly checklist -->
+  <div class="add-section" style="margin-top:16px;">
+    <div class="add-section-head">⭐ Weekly — add or edit custom checklist</div>
+    <div class="eq-type-grid">
+      {% for eq_type, eq_info in equipment_types.items() %}
+      {% if eq_info.get('weekly_checklist') %}
+      {% set has_custom_w = eq_type in custom_weekly_checklists %}
+      <div class="eq-type-item">
+        <span class="eq-type-label {% if has_custom_w %}has-custom{% endif %}">
+          {{ eq_info.label }}
+          {% if has_custom_w %}<span class="badge-custom">custom</span>{% endif %}
+        </span>
+        <a href="/hire-companies/{{ hc.id }}/checklist/weekly/{{ eq_type }}" class="btn-add-small">
+          {% if has_custom_w %}Edit{% else %}+ Add{% endif %}
+        </a>
+      </div>
+      {% endif %}
       {% endfor %}
     </div>
   </div>

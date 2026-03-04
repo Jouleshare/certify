@@ -219,6 +219,19 @@ EQUIPMENT_TYPES = {
             "Check operator cab controls are functional and labelled",
             "Check radius and load chart is in cab and legible",
             "Check emergency stop functions correctly"
+        ],
+        "weekly_checklist": [
+            "Check all mast flange bolts and climbing frame pins are fully torqued and secure",
+            "Check jib and counter-jib chord members and lacings for cracks or deformation",
+            "Check slewing ring gear teeth and bearing for wear, pitting or unusual play",
+            "Check all wire ropes along full length for broken wires, kinks or corrosion",
+            "Check all sheaves and pulleys for wear and correct rope seating",
+            "Check hook block, swivel and safety latch for wear and freedom of movement",
+            "Check hoist drum and rope anchorage",
+            "Check all electrical connections, control panel and cab instruments",
+            "Check lubrication of slewing ring, wire ropes and all grease points",
+            "Check anchorage and tie-in frames to structure are secure and undamaged",
+            "Confirm weekly inspection record is signed and filed"
         ]
     },
     "construction_hoist": {
@@ -237,6 +250,18 @@ EQUIPMENT_TYPES = {
             "Check drive unit and brakes",
             "Check SWL and maximum persons sign is displayed in cage",
             "Check safety device certificate is current and in date"
+        ],
+        "weekly_checklist": [
+            "Check rack sections along full height for wear, damage or contamination",
+            "Check guide shoes and rollers on cage for wear and correct clearance",
+            "Check mast section joints and tie brackets to structure are secure",
+            "Check safety gear — carry out weekly function test per manufacturer instructions",
+            "Check buffer springs or hydraulic buffers at base of travel",
+            "Check brake pads and brake mechanism for wear",
+            "Check all electrical cables, connections and earthing",
+            "Check lubrication of rack, pinion and all designated grease points",
+            "Check landing gate hinges, latches and interlocks at every level",
+            "Confirm weekly inspection record is signed and filed"
         ]
     },
     "mast_climber": {
@@ -244,6 +269,9 @@ EQUIPMENT_TYPES = {
         "regulation": "LOLER",
         "inspection_interval_months": 6,
         "category": "Lifting Equipment",
+        "weekly_checklist": [
+            "⏳ Awaiting weekly inspection sheet — update via Hire Companies checklist manager"
+        ],
         "checklist": [
             "Check brake levers are on machine (2 for twin mast, 1 for single) — drive up to first tie and function test emergency brake release",
             "Check platform and all associated equipment has not been tampered with since last operation — pay particular attention after weekends or holiday periods",
@@ -386,6 +414,11 @@ def now_iso():
 
 def today_str():
     return date.today().isoformat()
+
+def current_iso_week():
+    """Return current ISO year-week string, e.g. '2026-W10'."""
+    iso = date.today().isocalendar()
+    return f"{iso[0]}-W{iso[1]:02d}"
 
 def days_until(date_str):
     try:
@@ -736,22 +769,44 @@ def check_page(asset_id):
         if s["asset_id"] == asset_id and s["status"] in ("completed", "active", "flagged")
     )
 
-    # Resolve checklist — hire company override takes priority over standard
+    # Resolve daily checklist — hire company override takes priority over standard
     checklist = eq_info.get("checklist", [])
     checklist_source = "Standard LOLER checklist"
     hc_id = asset.get("hire_company_id")
+    hire_company = None
     if hc_id:
-        hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
-        if hc:
-            custom = hc.get("custom_checklists", {}).get(asset["type"])
+        hire_company = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+        if hire_company:
+            custom = hire_company.get("custom_checklists", {}).get(asset["type"])
             if custom:
                 checklist = custom
-                checklist_source = f"{hc['name']} checklist"
+                checklist_source = f"{hire_company['name']} daily checklist"
+
+    # Resolve weekly checklist — hire company override takes priority
+    weekly_checklist = eq_info.get("weekly_checklist", [])
+    weekly_checklist_source = "Standard weekly checklist"
+    if hire_company:
+        custom_weekly = hire_company.get("custom_weekly_checklists", {}).get(asset["type"])
+        if custom_weekly:
+            weekly_checklist = custom_weekly
+            weekly_checklist_source = f"{hire_company['name']} weekly checklist"
+
+    # Detect if weekly inspection is needed this week
+    this_week = current_iso_week()
+    weekly_done_this_week = any(
+        s.get("iso_week") == this_week
+        for s in data["sessions"]
+        if s["asset_id"] == asset_id and s.get("weekly_check_done")
+    )
+    weekly_needed = bool(weekly_checklist) and not weekly_done_this_week
 
     return render_template("check.html",
                            asset=asset,
                            checklist=checklist,
                            checklist_source=checklist_source,
+                           weekly_checklist=weekly_checklist,
+                           weekly_checklist_source=weekly_checklist_source,
+                           weekly_needed=weekly_needed,
                            active_session=active_session,
                            inspection_done_today=inspection_done_today)
 
@@ -800,6 +855,32 @@ def check_start(asset_id):
 
     operator_notes = request.form.get("operator_notes", "").strip()
 
+    # Handle weekly checklist if submitted
+    weekly_results = []
+    weekly_flagged = []
+    weekly_check_done = False
+    if request.form.get("weekly_submitted") == "1":
+        weekly_check_done = True
+        eq_info_w = EQUIPMENT_TYPES.get(asset["type"], {})
+        weekly_items = eq_info_w.get("weekly_checklist", [])
+        # Hire company override
+        hc_id_w = asset.get("hire_company_id")
+        if hc_id_w:
+            hc_w = next((h for h in data["hire_companies"] if h["id"] == hc_id_w), None)
+            if hc_w:
+                custom_w = hc_w.get("custom_weekly_checklists", {}).get(asset["type"])
+                if custom_w:
+                    weekly_items = custom_w
+        for i, item in enumerate(weekly_items):
+            result = request.form.get(f"weekly_{i}", "fail")
+            passed = result == "pass"
+            if not passed:
+                all_passed = False
+                weekly_flagged.append(item)
+                if item not in flagged:
+                    flagged.append(item)
+            weekly_results.append({"item": item, "passed": passed})
+
     session_id = new_id()
     session = {
         "id": session_id,
@@ -807,8 +888,11 @@ def check_start(asset_id):
         "operator_name": operator,
         "company_name": company,
         "start_time": now_iso(),
+        "iso_week": current_iso_week(),
         "end_time": None,
         "pre_check_results": results,
+        "weekly_check_results": weekly_results,
+        "weekly_check_done": weekly_check_done,
         "flagged_items": flagged,
         "operator_notes": operator_notes,
         "photos": photo_paths,
@@ -870,8 +954,11 @@ def check_quick_start(asset_id):
         "operator_name": operator,
         "company_name": company,
         "start_time": now_iso(),
+        "iso_week": current_iso_week(),
         "end_time": None,
         "pre_check_results": [],
+        "weekly_check_results": [],
+        "weekly_check_done": False,
         "flagged_items": [],
         "operator_notes": "Session started — daily inspection already completed.",
         "photos": [],
@@ -1055,17 +1142,6 @@ def hire_company_delete(hc_id):
     save_data(data)
     return redirect(url_for("hire_companies"))
 
-@app.route("/hire-companies/<hc_id>/checklists")
-def hire_company_checklists(hc_id):
-    data = load_data()
-    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
-    if not hc:
-        return "Not found", 404
-    return render_template("hire_company_checklists.html",
-                           hc=hc,
-                           custom_checklists=hc.get("custom_checklists", {}),
-                           equipment_types=EQUIPMENT_TYPES)
-
 @app.route("/hire-companies/<hc_id>/checklist/<equipment_type>", methods=["GET", "POST"])
 def hire_company_checklist_edit(hc_id, equipment_type):
     data = load_data()
@@ -1090,6 +1166,7 @@ def hire_company_checklist_edit(hc_id, equipment_type):
     return render_template("hire_company_checklist_edit.html",
                            hc=hc,
                            equipment_type=equipment_type,
+                           checklist_kind="daily",
                            eq_label=eq_info.get("label", equipment_type),
                            existing=existing,
                            default_checklist=eq_info.get("checklist", []))
@@ -1100,6 +1177,54 @@ def hire_company_checklist_delete(hc_id, equipment_type):
     hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
     if hc:
         hc.get("custom_checklists", {}).pop(equipment_type, None)
+        save_data(data)
+    return redirect(url_for("hire_company_checklists", hc_id=hc_id))
+
+@app.route("/hire-companies/<hc_id>/checklists")
+def hire_company_checklists(hc_id):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if not hc:
+        return "Not found", 404
+    return render_template("hire_company_checklists.html",
+                           hc=hc,
+                           custom_checklists=hc.get("custom_checklists", {}),
+                           custom_weekly_checklists=hc.get("custom_weekly_checklists", {}),
+                           equipment_types=EQUIPMENT_TYPES)
+
+@app.route("/hire-companies/<hc_id>/checklist/weekly/<equipment_type>", methods=["GET", "POST"])
+def hire_company_weekly_checklist_edit(hc_id, equipment_type):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if not hc:
+        return "Not found", 404
+    if request.method == "POST":
+        raw = request.form.get("checklist_items", "")
+        items = [line.strip() for line in raw.strip().splitlines() if line.strip()]
+        if "custom_weekly_checklists" not in hc:
+            hc["custom_weekly_checklists"] = {}
+        if items:
+            hc["custom_weekly_checklists"][equipment_type] = items
+        else:
+            hc["custom_weekly_checklists"].pop(equipment_type, None)
+        save_data(data)
+        return redirect(url_for("hire_company_checklists", hc_id=hc_id))
+    existing = hc.get("custom_weekly_checklists", {}).get(equipment_type, [])
+    eq_info = EQUIPMENT_TYPES.get(equipment_type, {})
+    return render_template("hire_company_checklist_edit.html",
+                           hc=hc,
+                           equipment_type=equipment_type,
+                           checklist_kind="weekly",
+                           eq_label=eq_info.get("label", equipment_type),
+                           existing=existing,
+                           default_checklist=eq_info.get("weekly_checklist", []))
+
+@app.route("/hire-companies/<hc_id>/checklist/weekly/<equipment_type>/delete", methods=["POST"])
+def hire_company_weekly_checklist_delete(hc_id, equipment_type):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if hc:
+        hc.get("custom_weekly_checklists", {}).pop(equipment_type, None)
         save_data(data)
     return redirect(url_for("hire_company_checklists", hc_id=hc_id))
 
