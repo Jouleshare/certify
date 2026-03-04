@@ -74,3 +74,15 @@
 192.168.40.83 - - [04/Mar/2026 14:46:27] "[36mGET /static/uploads/sig_a809488d-45c2-41cd-b23e-1c0e7ef8bdb7.png HTTP/1.1[0m" 304 -
 192.168.40.83 - - [04/Mar/2026 14:46:28] "GET / HTTP/1.1" 200 -
 192.168.40.83 - - [04/Mar/2026 15:00:04] "GET /asset/0b99834f-6750-4d9e-8f9a-655f54b68d43 HTTP/1.1" 200 -
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937

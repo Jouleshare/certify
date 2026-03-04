@@ -1,6 +1,8 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for
+from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from datetime import datetime, date, timedelta
-import json, os, uuid, smtplib, base64
+import json, os, uuid, smtplib, base64, io, zipfile, re
+import qrcode
+from PIL import Image, ImageDraw, ImageFont
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
@@ -454,6 +456,118 @@ def compute_status(asset):
         return "overdue"
     return asset.get("status", "clear")
 
+# ── QR Code generation ────────────────────────────────────────────────────────
+def _get_font(size, bold=False):
+    paths = (
+        [
+            "/System/Library/Fonts/Helvetica.ttc",
+            "/Library/Fonts/Arial Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        ] if bold else [
+            "/System/Library/Fonts/Helvetica.ttc",
+            "/Library/Fonts/Arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ]
+    )
+    for p in paths:
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size)
+            except Exception:
+                pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def generate_qr_card(asset):
+    W, H = 600, 800
+    TEAL   = (56, 189, 248)
+    DARK   = (15, 23, 42)
+    GREY   = (100, 116, 139)
+    WHITE  = (255, 255, 255)
+
+    img  = Image.new("RGB", (W, H), WHITE)
+    draw = ImageDraw.Draw(img)
+
+    # Teal accent strip at top
+    draw.rectangle([0, 0, W, 5], fill=TEAL)
+
+    font_name   = _get_font(30, bold=True)
+    font_type   = _get_font(17)
+    font_serial = _get_font(20)
+    font_url    = _get_font(14)
+    font_logo   = _get_font(13, bold=True)
+
+    y = 46
+
+    # Asset name (centered, truncate if needed)
+    name = asset.get("name", "Asset")
+    if len(name) > 30:
+        name = name[:28] + "…"
+    bbox = draw.textbbox((0, 0), name, font=font_name)
+    draw.text(((W - (bbox[2] - bbox[0])) // 2, y), name, fill=DARK, font=font_name)
+    y += (bbox[3] - bbox[1]) + 10
+
+    # Equipment type (centered, grey)
+    eq_info  = EQUIPMENT_TYPES.get(asset.get("type", ""), {})
+    eq_label = eq_info.get("label", asset.get("type", "").replace("_", " ").title())
+    bbox = draw.textbbox((0, 0), eq_label, font=font_type)
+    draw.text(((W - (bbox[2] - bbox[0])) // 2, y), eq_label, fill=GREY, font=font_type)
+    y += (bbox[3] - bbox[1]) + 22
+
+    # QR code (400×400, centered)
+    qr_url = f"https://certify.getjoule.co.uk/check/{asset['id']}"
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=10,
+        border=2,
+    )
+    qr.add_data(qr_url)
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+    qr_img = qr_img.resize((400, 400), resample)
+
+    qr_x, qr_y = (W - 400) // 2, y
+    img.paste(qr_img, (qr_x, qr_y))
+
+    # "Certify." logo overlay in centre of QR
+    logo_bbox = draw.textbbox((0, 0), "Certify.", font=font_logo)
+    lw = logo_bbox[2] - logo_bbox[0]
+    lh = logo_bbox[3] - logo_bbox[1]
+    pad = 7
+    cx = qr_x + 200
+    cy = qr_y + 200
+    rx0, ry0 = cx - lw // 2 - pad, cy - lh // 2 - pad
+    rx1, ry1 = cx + lw // 2 + pad, cy + lh // 2 + pad
+    draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=5, fill=WHITE)
+    draw.text((rx0 + pad, ry0 + pad), "Certify.", fill=TEAL, font=font_logo)
+
+    y = qr_y + 400 + 26
+
+    # Teal divider
+    draw.line([(60, y), (W - 60, y)], fill=TEAL, width=2)
+    y += 24
+
+    # Serial
+    serial_text = f"Serial: {asset.get('serial') or '—'}"
+    bbox = draw.textbbox((0, 0), serial_text, font=font_serial)
+    draw.text(((W - (bbox[2] - bbox[0])) // 2, y), serial_text, fill=DARK, font=font_serial)
+    y += (bbox[3] - bbox[1]) + 12
+
+    # URL
+    url_text = "certify.getjoule.co.uk"
+    bbox = draw.textbbox((0, 0), url_text, font=font_url)
+    draw.text(((W - (bbox[2] - bbox[0])) // 2, y), url_text, fill=GREY, font=font_url)
+
+    return img
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 @app.route("/")
 def dashboard():
@@ -861,6 +975,51 @@ def api_templates():
         {"type": k, **v} for k, v in EQUIPMENT_TYPES.items()
     ]
     return jsonify(templates)
+
+# ── QR Routes ────────────────────────────────────────────────────────────────
+@app.route("/asset/<asset_id>/qr")
+def asset_qr(asset_id):
+    data = load_data()
+    asset = next((a for a in data["assets"] if a["id"] == asset_id), None)
+    if not asset:
+        return "Asset not found", 404
+    img = generate_qr_card(asset)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return send_file(
+        buf,
+        mimetype="image/png",
+        as_attachment=False,
+        download_name=f"certify-{asset_id}.png",
+    )
+
+
+@app.route("/qr-batch")
+def qr_batch():
+    data = load_data()
+    active_assets = [
+        a for a in data["assets"]
+        if a.get("status") not in ("off_hired", "disposed")
+    ]
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for asset in active_assets:
+            img = generate_qr_card(asset)
+            img_buf = io.BytesIO()
+            img.save(img_buf, format="PNG")
+            img_buf.seek(0)
+            safe_name = re.sub(r"[^\w\s-]", "", asset.get("name", "asset")).strip()
+            safe_name = re.sub(r"\s+", "-", safe_name)
+            zf.writestr(f"{safe_name}-{asset['id']}.png", img_buf.read())
+    zip_buf.seek(0)
+    return send_file(
+        zip_buf,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name="certify-qr-codes.zip",
+    )
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5003, host="0.0.0.0")
