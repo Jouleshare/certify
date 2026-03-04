@@ -224,6 +224,49 @@
       color: #f87171;
     }
 
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .tab-btn:hover { color: #94a3b8; }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    .tab-count {
+      background: rgba(255,255,255,0.08);
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 20px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .tab-btn.active .tab-count { background: rgba(56,189,248,0.15); color: #38bdf8; }
+
     /* Empty state */
     .empty-state {
       text-align: center;
@@ -285,10 +328,26 @@
     </div>
   </div>
 
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="setTab('all')" id="tab-all">
+      All <span class="tab-count" id="count-all">{{ total }}</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('Lifting Accessories')" id="tab-Lifting Accessories">
+      Lifting Accessories <span class="tab-count" id="count-Lifting Accessories">0</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('Lifting Equipment')" id="tab-Lifting Equipment">
+      Lifting Equipment <span class="tab-count" id="count-Lifting Equipment">0</span>
+    </button>
+    <button class="tab-btn" onclick="setTab('Work Equipment')" id="tab-Work Equipment">
+      Work Equipment <span class="tab-count" id="count-Work Equipment">0</span>
+    </button>
+  </div>
+
   <!-- Asset Grid -->
   <div class="section-header">
-    <span class="section-title">All Assets</span>
-    <span style="font-size:12px;color:#475569;">{{ total }} registered</span>
+    <span class="section-title" id="grid-label">All Assets</span>
+    <span style="font-size:12px;color:#475569;" id="grid-count">{{ total }} registered</span>
   </div>
 
   {% if assets %}
@@ -297,7 +356,7 @@
     {% set status = asset.computed_status %}
     {% set type_info = asset.type_info %}
     {% set days = asset.days_until_inspection %}
-    <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}">
+    <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}" data-category="{{ type_info.get('category', 'Work Equipment') }}">
 
       <div class="card-top">
         <div>
@@ -382,5 +441,40 @@
 
 </main>
 
+<script>
+  const categories = ['Lifting Accessories', 'Lifting Equipment', 'Work Equipment'];
+  const cards = Array.from(document.querySelectorAll('.asset-card'));
+
+  // Build counts per category
+  const categoryCounts = { all: cards.length };
+  categories.forEach(cat => {
+    categoryCounts[cat] = cards.filter(c => c.dataset.category === cat).length;
+  });
+
+  // Set initial counts on tab buttons
+  categories.forEach(cat => {
+    const el = document.getElementById('count-' + cat);
+    if (el) el.textContent = categoryCounts[cat] || 0;
+  });
+
+  function setTab(tab) {
+    // Update button states
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById('tab-' + tab);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    // Filter cards
+    let visible = 0;
+    cards.forEach(card => {
+      const show = tab === 'all' || card.dataset.category === tab;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    // Update label
+    document.getElementById('grid-label').textContent = tab === 'all' ? 'All Assets' : tab;
+    document.getElementById('grid-count').textContent = visible + ' registered';
+  }
+</script>
 </body>
 </html>

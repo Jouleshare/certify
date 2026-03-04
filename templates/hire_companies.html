@@ -58,9 +58,12 @@
       <div class="contact-row"><span class="icon">📞</span><span class="val">{{ hc.maintenance_phone or '—' }}</span></div>
       <div class="card-footer">
         <div class="asset-count"><strong>{{ hc.asset_count }}</strong> asset{{ 's' if hc.asset_count != 1 }} registered</div>
-        <form method="POST" action="/hire-companies/{{ hc.id }}/delete" onsubmit="return confirm('Remove {{ hc.name }}?')">
-          <button type="submit" class="btn-delete">Remove</button>
-        </form>
+        <div style="display:flex;gap:8px;">
+          <a href="/hire-companies/{{ hc.id }}/edit" style="background:rgba(56,189,248,0.1);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;">Edit</a>
+          <form method="POST" action="/hire-companies/{{ hc.id }}/delete" onsubmit="return confirm('Remove {{ hc.name }}?')">
+            <button type="submit" class="btn-delete">Remove</button>
+          </form>
+        </div>
       </div>
     </div>
     {% endfor %}

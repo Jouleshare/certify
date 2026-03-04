@@ -750,7 +750,22 @@ def hire_company_new():
         data.setdefault("hire_companies", []).append(hc)
         save_data(data)
         return redirect(url_for("hire_companies"))
-    return render_template("hire_company_new.html")
+    return render_template("hire_company_form.html", hc=None, action="/hire-companies/new", title="Add Hire Company")
+
+@app.route("/hire-companies/<hc_id>/edit", methods=["GET", "POST"])
+def hire_company_edit(hc_id):
+    data = load_data()
+    hc = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+    if not hc:
+        return "Not found", 404
+    if request.method == "POST":
+        hc["name"] = request.form.get("name", hc["name"])
+        hc["maintenance_contact"] = request.form.get("maintenance_contact", hc["maintenance_contact"])
+        hc["maintenance_email"] = request.form.get("maintenance_email", hc["maintenance_email"])
+        hc["maintenance_phone"] = request.form.get("maintenance_phone", hc["maintenance_phone"])
+        save_data(data)
+        return redirect(url_for("hire_companies"))
+    return render_template("hire_company_form.html", hc=hc, action=f"/hire-companies/{hc_id}/edit", title="Edit Hire Company")
 
 @app.route("/hire-companies/<hc_id>/delete", methods=["POST"])
 def hire_company_delete(hc_id):

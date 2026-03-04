@@ -37,6 +37,16 @@
       gap: 6px;
     }
     .back-link:hover { color: #94a3b8; }
+    .close-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #94a3b8; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; text-decoration: none; line-height: 1;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
     main { max-width: 900px; margin: 0 auto; padding: 24px; }
 
@@ -298,8 +308,11 @@
 <body>
 
 <header>
-  <div class="logo">Certify<span>.</span></div>
-  <a href="/" class="back-link">← All Assets</a>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <a href="/" class="close-btn" title="Back to dashboard">✕</a>
+    <div class="logo">Certify<span>.</span></div>
+  </div>
+  <a href="/" class="back-link" style="font-size:12px;">← All Assets</a>
 </header>
 
 <main>
