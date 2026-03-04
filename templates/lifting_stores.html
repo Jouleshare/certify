@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify — Lifting Stores</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; padding-bottom: 60px; }
+    a { text-decoration: none; color: inherit; }
+    header { background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 800; color: #fff; }
+    .logo span { color: #38bdf8; }
+    .back-link { font-size: 13px; color: #64748b; }
+    .back-link:hover { color: #94a3b8; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 24px; }
+    h1 { font-size: 22px; font-weight: 800; color: #f1f5f9; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+    .site-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .site-name { font-size: 17px; font-weight: 700; color: #f1f5f9; margin-bottom: 8px; }
+    .site-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+    .pill-total { background: rgba(255,255,255,0.07); color: #94a3b8; }
+    .pill-flagged { background: rgba(248,113,113,0.12); color: #f87171; }
+    .pill-overdue { background: rgba(251,191,36,0.12); color: #fbbf24; }
+    .site-actions { display: flex; gap: 10px; flex-shrink: 0; }
+    .btn-store { background: rgba(56,189,248,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.2); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .btn-store:hover { background: rgba(56,189,248,0.2); }
+    .btn-qr { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .btn-qr:hover { background: rgba(52,211,153,0.2); }
+    .empty-state { text-align: center; padding: 60px 20px; color: #475569; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">Certify<span>.</span></div>
+  <a href="/" class="back-link">← Dashboard</a>
+</header>
+<main>
+  <h1>🏪 Lifting Accessory Stores</h1>
+  <div class="subtitle">One QR card per site — post in the lifting store or welfare cabin so operatives can check accessories by serial number.</div>
+
+  {% if sites %}
+  {% for site in sites %}
+  <div class="site-card">
+    <div>
+      <div class="site-name">{{ site.name }}</div>
+      <div class="site-stats">
+        <span class="stat-pill pill-total">{{ site.count }} accessories</span>
+        {% if site.flagged %}<span class="stat-pill pill-flagged">{{ site.flagged }} flagged</span>{% endif %}
+        {% if site.overdue %}<span class="stat-pill pill-overdue">{{ site.overdue }} overdue</span>{% endif %}
+      </div>
+    </div>
+    <div class="site-actions">
+      <a href="/lifting-store/{{ site.slug }}" class="btn-store">🏪 View Store</a>
+      <a href="/lifting-store/{{ site.slug }}/qr" target="_blank" class="btn-qr">⬇ Print QR</a>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <p>No sites with lifting accessories found. Add accessories from the dashboard.</p>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

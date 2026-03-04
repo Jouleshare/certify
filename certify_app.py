@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from datetime import datetime, date, timedelta
+from urllib.parse import quote, unquote
 import json, os, uuid, smtplib, base64, io, zipfile, re
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
@@ -1311,6 +1312,216 @@ def hire_company_weekly_checklist_delete(hc_id, equipment_type):
         hc.get("custom_weekly_checklists", {}).pop(equipment_type, None)
         save_data(data)
     return redirect(url_for("hire_company_checklists", hc_id=hc_id))
+
+# ── Lifting Store ─────────────────────────────────────────────────────────────
+@app.route("/lifting-stores")
+def lifting_stores():
+    """Admin page — list all sites that have accessories, with store QR links."""
+    data = load_data()
+    sites = {}
+    for a in data["assets"]:
+        if a.get("type") in LIFTING_ACCESSORY_TYPES and a.get("status") not in ("off_hired", "disposed"):
+            site = a.get("site", "Unknown Site")
+            if site not in sites:
+                sites[site] = {"name": site, "slug": quote(site, safe=""), "count": 0,
+                               "flagged": 0, "overdue": 0}
+            sites[site]["count"] += 1
+            st = compute_status(a)
+            if st == "flagged":  sites[site]["flagged"] += 1
+            if st == "overdue":  sites[site]["overdue"] += 1
+    return render_template("lifting_stores.html", sites=list(sites.values()))
+
+
+@app.route("/lifting-store/<site_slug>")
+def lifting_store(site_slug):
+    """Mobile-first lifting accessory store page — site specific."""
+    site_name = unquote(site_slug)
+    data = load_data()
+    hcs  = {h["id"]: h for h in data.get("hire_companies", [])}
+
+    accessories = []
+    for a in data["assets"]:
+        if a.get("type") in LIFTING_ACCESSORY_TYPES \
+                and a.get("site") == site_name \
+                and a.get("status") not in ("off_hired", "disposed"):
+            a = dict(a)
+            a["computed_status"] = compute_status(a)
+            a["type_info"] = EQUIPMENT_TYPES.get(a["type"], {})
+            a["hire_company"] = hcs.get(a.get("hire_company_id", ""), {})
+            accessories.append(a)
+
+    # Group by category label
+    by_type = {}
+    for a in accessories:
+        label = a["type_info"].get("label", a["type"])
+        by_type.setdefault(label, []).append(a)
+
+    # Stock request history for this site
+    requests = [r for r in data.get("stock_requests", []) if r.get("site") == site_name]
+    requests.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+
+    return render_template("lifting_store.html",
+                           site_name=site_name,
+                           site_slug=site_slug,
+                           by_type=by_type,
+                           total=len(accessories),
+                           flagged=sum(1 for a in accessories if a["computed_status"] == "flagged"),
+                           overdue=sum(1 for a in accessories if a["computed_status"] == "overdue"),
+                           equipment_types=EQUIPMENT_TYPES,
+                           recent_requests=requests[:5])
+
+
+@app.route("/lifting-store/<site_slug>/qr")
+def lifting_store_qr(site_slug):
+    """Printable QR card for a site's lifting store."""
+    site_name = unquote(site_slug)
+    store_url = f"https://certify.getjoule.co.uk/lifting-store/{site_slug}"
+
+    W, H = 600, 700
+    TEAL  = (56, 189, 248)
+    DARK  = (15, 23, 42)
+    GREY  = (100, 116, 139)
+    WHITE = (255, 255, 255)
+
+    img  = Image.new("RGB", (W, H), WHITE)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, W, 5], fill=TEAL)
+
+    font_title  = _get_font(26, bold=True)
+    font_sub    = _get_font(18, bold=True)
+    font_site   = _get_font(15)
+    font_url    = _get_font(13)
+    font_inst   = _get_font(14)
+
+    y = 34
+    title = "Lifting Accessories Store"
+    bbox = draw.textbbox((0,0), title, font=font_title)
+    draw.text(((W-(bbox[2]-bbox[0]))//2, y), title, fill=DARK, font=font_title)
+    y += (bbox[3]-bbox[1]) + 10
+
+    # Site name (truncate if needed)
+    sn = site_name if len(site_name) <= 40 else site_name[:38] + "…"
+    bbox = draw.textbbox((0,0), sn, font=font_site)
+    draw.text(((W-(bbox[2]-bbox[0]))//2, y), sn, fill=GREY, font=font_site)
+    y += (bbox[3]-bbox[1]) + 28
+
+    # QR
+    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_H,
+                       box_size=10, border=2)
+    qr.add_data(store_url)
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+    qr_img = qr_img.resize((380, 380), resample)
+    qr_x, qr_y = (W-380)//2, y
+    img.paste(qr_img, (qr_x, qr_y))
+
+    # Teal badge on QR
+    cx, cy = qr_x+190, qr_y+190
+    draw.ellipse([cx-44,cy-44,cx+44,cy+44], fill=WHITE)
+    draw.ellipse([cx-38,cy-38,cx+38,cy+38], fill=TEAL)
+    # Store icon — simplified box with arrow
+    tick_w = 6
+    draw.line([(cx-16, cy+2), (cx-4, cy+14)], fill=WHITE, width=tick_w)
+    draw.line([(cx-4, cy+14), (cx+18, cy-12)], fill=WHITE, width=tick_w)
+    r = tick_w // 2
+    for px, py in [(cx-16,cy+2),(cx-4,cy+14),(cx+18,cy-12)]:
+        draw.ellipse([px-r,py-r,px+r,py+r], fill=WHITE)
+
+    y = qr_y + 380 + 22
+    draw.line([(60,y),(W-60,y)], fill=TEAL, width=2)
+    y += 20
+
+    inst = "Scan to check or report lifting accessories"
+    bbox = draw.textbbox((0,0), inst, font=font_inst)
+    draw.text(((W-(bbox[2]-bbox[0]))//2, y), inst, fill=GREY, font=font_inst)
+    y += (bbox[3]-bbox[1]) + 10
+
+    url_txt = "certify.getjoule.co.uk"
+    bbox = draw.textbbox((0,0), url_txt, font=font_url)
+    draw.text(((W-(bbox[2]-bbox[0]))//2, y), url_txt, fill=(180,200,220), font=font_url)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    safe = re.sub(r"[^\w\s-]", "", site_name).strip().replace(" ", "-")
+    return send_file(buf, mimetype="image/png", as_attachment=False,
+                     download_name=f"lifting-store-{safe}.png")
+
+
+@app.route("/lifting-store/<site_slug>/request-stock", methods=["POST"])
+def request_stock(site_slug):
+    """Submit a stock purchase request."""
+    site_name   = unquote(site_slug)
+    data        = load_data()
+
+    eq_type     = request.form.get("equipment_type", "")
+    quantity    = request.form.get("quantity", "")
+    reason      = request.form.get("reason", "").strip()
+    requester   = request.form.get("requester_name", "").strip()
+    company     = request.form.get("requester_company", "").strip()
+    notify_email = "tom.carter@ampd.energy"  # configurable in future
+
+    eq_label = EQUIPMENT_TYPES.get(eq_type, {}).get("label", eq_type)
+
+    stock_request = {
+        "id": new_id(),
+        "site": site_name,
+        "equipment_type": eq_type,
+        "equipment_label": eq_label,
+        "quantity": quantity,
+        "reason": reason,
+        "requester_name": requester,
+        "requester_company": company,
+        "status": "pending",
+        "created_at": now_iso()
+    }
+
+    data.setdefault("stock_requests", []).append(stock_request)
+    save_data(data)
+
+    # Email notification
+    try:
+        html = f"""<!DOCTYPE html>
+<html><body style="background:#0f172a;font-family:Inter,Arial,sans-serif;margin:0;padding:24px;">
+<div style="max-width:540px;margin:0 auto;background:#1e293b;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);">
+  <div style="background:#0f172a;padding:18px 28px;border-bottom:3px solid #38bdf8;">
+    <span style="font-size:20px;font-weight:800;color:#fff;">Certify<span style="color:#38bdf8;">.</span></span>
+    <span style="font-size:11px;color:#38bdf8;margin-left:10px;text-transform:uppercase;letter-spacing:1px;">📦 Stock Request</span>
+  </div>
+  <div style="padding:28px;">
+    <p style="color:#e2e8f0;font-size:15px;margin:0 0 20px;">A lift supervisor has requested approval to purchase additional lifting accessories.</p>
+    <div style="background:#0f172a;border-radius:10px;padding:20px;border-left:4px solid #38bdf8;margin-bottom:20px;">
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Site</p>
+      <p style="color:#fff;font-size:16px;font-weight:700;margin:0 0 14px;">{site_name}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Item Requested</p>
+      <p style="color:#e2e8f0;font-size:14px;margin:0 0 4px;"><strong>{eq_label}</strong> &times; {quantity}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:14px 0 4px;">Reason</p>
+      <p style="color:#e2e8f0;font-size:14px;margin:0 0 14px;">{reason or "Not specified"}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Requested By</p>
+      <p style="color:#e2e8f0;font-size:14px;margin:0;">{requester}{(" · " + company) if company else ""}</p>
+    </div>
+    <p style="color:#94a3b8;font-size:13px;">Log in to Certify to approve or action this request.</p>
+  </div>
+  <div style="background:#0f172a;padding:14px 28px;border-top:1px solid rgba(255,255,255,0.07);">
+    <p style="color:#475569;font-size:12px;margin:0;">Certify. — Plant Inspection &amp; Compliance · getjoule.co.uk</p>
+  </div>
+</div>
+</body></html>"""
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = f"📦 Stock Request — {eq_label} × {quantity} · {site_name}"
+        msg["From"]    = f"Certify. <{SMTP_USER}>"
+        msg["To"]      = notify_email
+        msg.attach(MIMEText(html, "html"))
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(SMTP_USER, SMTP_PASS)
+            server.send_message(msg)
+    except Exception as e:
+        print(f"Stock request email error: {e}")
+
+    return jsonify({"success": True, "request_id": stock_request["id"]})
+
 
 # ── API ───────────────────────────────────────────────────────────────────────
 @app.route("/api/assets")
