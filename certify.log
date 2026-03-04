@@ -8,5 +8,8 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 105-706-937
-127.0.0.1 - - [04/Mar/2026 13:27:51] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [04/Mar/2026 13:27:51] "GET /asset/asset-003 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 13:36:58] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 13:36:58] "GET /asset/asset-004 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 13:36:58] "GET /hire-companies HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 13:36:58] "GET /hire-companies/new HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 13:36:58] "GET /asset/new HTTP/1.1" 200 -

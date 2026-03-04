@@ -239,6 +239,18 @@
             <label>Site / Location</label>
             <input type="text" name="site" placeholder="e.g. Canary Wharf Phase 2">
           </div>
+          <div class="field-group" style="grid-column:1/-1;">
+            <label>Hire Company <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#475569;">(optional — enables automatic fault notifications)</span></label>
+            <select name="hire_company_id">
+              <option value="">— Not applicable / owned asset —</option>
+              {% for hc in hire_companies %}
+              <option value="{{ hc.id }}">{{ hc.name }} — {{ hc.maintenance_contact }}</option>
+              {% endfor %}
+            </select>
+            {% if not hire_companies %}
+            <div style="font-size:12px;color:#475569;margin-top:4px;">No hire companies registered yet. <a href="/hire-companies/new" style="color:#38bdf8;">Add one →</a></div>
+            {% endif %}
+          </div>
         </div>
       </div>
 

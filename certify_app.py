@@ -1,11 +1,69 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 from datetime import datetime, date, timedelta
-import json, os, uuid
+import json, os, uuid, smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 
 app = Flask(__name__)
 
 WORKSPACE  = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE  = os.path.join(WORKSPACE, 'certify_data.json')
+
+# ── Email config ─────────────────────────────────────────────────────────────
+SMTP_USER = "jarvisbothub@gmail.com"
+SMTP_PASS = "aboz kyqc zogc bcjo"
+
+def send_fault_email(to_email, contact_name, asset, flagged_items, operator, site):
+    """Send fault notification email to hire company maintenance contact."""
+    try:
+        asset_name = asset.get("name", "Unknown Asset")
+        serial = asset.get("serial", "—")
+        timestamp = datetime.now().strftime("%d %b %Y at %H:%M")
+        items_html = "".join(f"<li style='color:#f87171;padding:4px 0;'>{item}</li>" for item in flagged_items)
+
+        html = f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head>
+<body style="background:#0f172a;font-family:Inter,Arial,sans-serif;margin:0;padding:24px;">
+<div style="max-width:580px;margin:0 auto;background:#1e293b;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);">
+  <div style="background:#0f172a;padding:20px 28px;border-bottom:3px solid #f87171;">
+    <span style="font-size:20px;font-weight:800;color:#fff;">Certify<span style="color:#38bdf8;">.</span></span>
+    <span style="font-size:11px;color:#f87171;margin-left:10px;text-transform:uppercase;letter-spacing:1px;">⚠ Fault Reported</span>
+  </div>
+  <div style="padding:28px;">
+    <p style="color:#e2e8f0;font-size:15px;margin:0 0 18px;">Hi {contact_name},</p>
+    <p style="color:#e2e8f0;font-size:15px;margin:0 0 18px;">A pre-use inspection fault has been reported on one of your units. Please review and arrange maintenance.</p>
+    <div style="background:#0f172a;border-radius:10px;padding:20px;margin:0 0 20px;border-left:4px solid #f87171;">
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Asset</p>
+      <p style="color:#fff;font-size:18px;font-weight:700;margin:0 0 4px;">{asset_name}</p>
+      <p style="color:#64748b;font-size:13px;margin:0 0 14px;">Serial: {serial}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Site</p>
+      <p style="color:#e2e8f0;font-size:14px;margin:0 0 14px;">{site}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px;">Reported By</p>
+      <p style="color:#e2e8f0;font-size:14px;margin:0 0 14px;">{operator} · {timestamp}</p>
+      <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 8px;">Failed Checks</p>
+      <ul style="margin:0;padding-left:16px;">{items_html}</ul>
+    </div>
+    <p style="color:#94a3b8;font-size:13px;">The asset has been automatically flagged as <strong style="color:#f87171;">Do Not Use</strong> until the fault is cleared.</p>
+  </div>
+  <div style="background:#0f172a;padding:14px 28px;border-top:1px solid rgba(255,255,255,0.07);">
+    <p style="color:#475569;font-size:12px;margin:0;">Certify. — Plant Inspection & Compliance · getjoule.co.uk</p>
+  </div>
+</div>
+</body></html>"""
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = f"⚠ Fault Reported — {asset_name} ({serial})"
+        msg["From"] = f"Certify. <{SMTP_USER}>"
+        msg["To"] = to_email
+        msg.attach(MIMEText(html, "html"))
+
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(SMTP_USER, SMTP_PASS)
+            server.send_message(msg)
+        return True
+    except Exception as e:
+        print(f"Email error: {e}")
+        return False
 
 # ── Equipment Type Library ────────────────────────────────────────────────────
 EQUIPMENT_TYPES = {
@@ -307,7 +365,7 @@ def load_data():
     if os.path.exists(DATA_FILE):
         with open(DATA_FILE) as f:
             return json.load(f)
-    return {"assets": [], "sessions": [], "inspections": [], "check_templates": []}
+    return {"hire_companies": [], "assets": [], "sessions": [], "inspections": [], "check_templates": []}
 
 def save_data(data):
     with open(DATA_FILE, "w") as f:
@@ -423,12 +481,15 @@ def dashboard():
                     if a.get("days_until_inspection") is not None
                     and 0 <= a["days_until_inspection"] <= 30)
 
+    hire_companies = {h["id"]: h for h in data.get("hire_companies", [])}
+
     return render_template("dashboard.html",
                            assets=enriched,
                            total=total,
                            active_count=active_count,
                            flagged_count=flagged_count,
                            due_count=due_count,
+                           hire_companies=hire_companies,
                            equipment_types=EQUIPMENT_TYPES)
 
 @app.route("/asset/new", methods=["GET", "POST"])
@@ -456,6 +517,7 @@ def asset_new():
             "manufacturer": request.form.get("manufacturer", ""),
             "year": request.form.get("year", ""),
             "site": request.form.get("site", ""),
+            "hire_company_id": request.form.get("hire_company_id") or None,
             "status": "clear",
             "last_check": None,
             "last_check_operator": None,
@@ -468,7 +530,10 @@ def asset_new():
         save_data(data)
         return redirect(url_for("dashboard"))
 
-    return render_template("asset_new.html", equipment_types=EQUIPMENT_TYPES)
+    data = load_data()
+    return render_template("asset_new.html",
+                           equipment_types=EQUIPMENT_TYPES,
+                           hire_companies=data.get("hire_companies", []))
 
 @app.route("/asset/<asset_id>")
 def asset_detail(asset_id):
@@ -491,12 +556,18 @@ def asset_detail(asset_id):
     inspections = [i for i in data["inspections"] if i["asset_id"] == asset_id]
     inspections.sort(key=lambda i: i.get("examination_date", ""), reverse=True)
 
+    hire_company = None
+    hc_id = asset.get("hire_company_id")
+    if hc_id:
+        hire_company = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+
     return render_template("asset.html",
                            asset=asset,
                            sessions=sessions,
                            active_session=active_session,
                            inspections=inspections,
                            runtime=runtime,
+                           hire_company=hire_company,
                            equipment_types=EQUIPMENT_TYPES)
 
 @app.route("/asset/<asset_id>/delete", methods=["POST"])
@@ -579,6 +650,21 @@ def check_start(asset_id):
 
     save_data(data)
 
+    # Send fault notification to hire company maintenance contact
+    if not all_passed:
+        hc_id = asset.get("hire_company_id")
+        if hc_id:
+            hc = next((h for h in data["hire_companies"] if h["id"] == hc_id), None)
+            if hc and hc.get("maintenance_email"):
+                send_fault_email(
+                    to_email=hc["maintenance_email"],
+                    contact_name=hc.get("maintenance_contact", "Team"),
+                    asset=asset,
+                    flagged_items=flagged,
+                    operator=operator,
+                    site=asset.get("site", "Unknown Site")
+                )
+
     if all_passed:
         return jsonify({"success": True, "session_id": session_id, "status": "active"})
     else:
@@ -638,6 +724,40 @@ def log_inspection(asset_id):
 
     save_data(data)
     return redirect(url_for("asset_detail", asset_id=asset_id))
+
+# ── Hire Companies ───────────────────────────────────────────────────────────
+@app.route("/hire-companies")
+def hire_companies():
+    data = load_data()
+    companies = data.get("hire_companies", [])
+    # Enrich with asset count
+    for hc in companies:
+        hc["asset_count"] = sum(1 for a in data["assets"] if a.get("hire_company_id") == hc["id"])
+    return render_template("hire_companies.html", companies=companies)
+
+@app.route("/hire-companies/new", methods=["GET", "POST"])
+def hire_company_new():
+    if request.method == "POST":
+        data = load_data()
+        hc = {
+            "id": new_id(),
+            "name": request.form.get("name", ""),
+            "maintenance_contact": request.form.get("maintenance_contact", ""),
+            "maintenance_email": request.form.get("maintenance_email", ""),
+            "maintenance_phone": request.form.get("maintenance_phone", ""),
+            "created_at": now_iso()
+        }
+        data.setdefault("hire_companies", []).append(hc)
+        save_data(data)
+        return redirect(url_for("hire_companies"))
+    return render_template("hire_company_new.html")
+
+@app.route("/hire-companies/<hc_id>/delete", methods=["POST"])
+def hire_company_delete(hc_id):
+    data = load_data()
+    data["hire_companies"] = [h for h in data.get("hire_companies", []) if h["id"] != hc_id]
+    save_data(data)
+    return redirect(url_for("hire_companies"))
 
 # ── API ───────────────────────────────────────────────────────────────────────
 @app.route("/api/assets")

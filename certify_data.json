@@ -1,4 +1,30 @@
 {
+  "hire_companies": [
+    {
+      "id": "hc-001",
+      "name": "Nationwide Platforms",
+      "maintenance_contact": "Steve Hardy",
+      "maintenance_email": "s.hardy@nationwideplatforms.co.uk",
+      "maintenance_phone": "07700 900123",
+      "created_at": "2026-01-01T09:00:00"
+    },
+    {
+      "id": "hc-002",
+      "name": "BrandSafway",
+      "maintenance_contact": "Lisa Patel",
+      "maintenance_email": "l.patel@brandsafway.com",
+      "maintenance_phone": "07700 900456",
+      "created_at": "2026-01-01T09:00:00"
+    },
+    {
+      "id": "hc-003",
+      "name": "Sunbelt Rentals",
+      "maintenance_contact": "Mark Owens",
+      "maintenance_email": "m.owens@sunbeltrentals.co.uk",
+      "maintenance_phone": "07700 900789",
+      "created_at": "2026-01-01T09:00:00"
+    }
+  ],
   "assets": [
     {
       "id": "asset-001",
@@ -14,6 +40,7 @@
       "next_inspection_due": "2026-09-01",
       "inspection_interval_months": 6,
       "regulation": "LOLER",
+      "hire_company_id": "hc-001",
       "created_at": "2026-01-10T09:00:00"
     },
     {
@@ -30,7 +57,8 @@
       "next_inspection_due": "2026-05-15",
       "inspection_interval_months": 6,
       "regulation": "LOLER",
-      "created_at": "2026-01-10T09:00:00"
+      "created_at": "2026-01-10T09:00:00",
+      "hire_company_id": "hc-001"
     },
     {
       "id": "asset-003",
@@ -46,7 +74,8 @@
       "next_inspection_due": "2027-01-10",
       "inspection_interval_months": 12,
       "regulation": "LOLER",
-      "created_at": "2026-01-10T09:00:00"
+      "created_at": "2026-01-10T09:00:00",
+      "hire_company_id": "hc-002"
     },
     {
       "id": "asset-004",
@@ -62,8 +91,11 @@
       "next_inspection_due": "2026-06-30",
       "inspection_interval_months": 6,
       "regulation": "LOLER",
-      "flagged_items": ["Check each link for cracks or deformation"],
-      "created_at": "2026-01-10T09:00:00"
+      "flagged_items": [
+        "Check each link for cracks or deformation"
+      ],
+      "created_at": "2026-01-10T09:00:00",
+      "hire_company_id": "hc-001"
     },
     {
       "id": "asset-005",
@@ -79,7 +111,8 @@
       "next_inspection_due": "2026-11-20",
       "inspection_interval_months": 12,
       "regulation": "PUWER",
-      "created_at": "2026-01-10T09:00:00"
+      "created_at": "2026-01-10T09:00:00",
+      "hire_company_id": "hc-003"
     },
     {
       "id": "asset-006",
@@ -95,7 +128,8 @@
       "next_inspection_due": "2026-01-15",
       "inspection_interval_months": 12,
       "regulation": "PUWER",
-      "created_at": "2025-07-01T09:00:00"
+      "created_at": "2025-07-01T09:00:00",
+      "hire_company_id": "hc-003"
     }
   ],
   "sessions": [
@@ -106,16 +140,46 @@
       "start_time": "2026-03-04T07:45:00",
       "end_time": null,
       "pre_check_results": [
-        {"item": "Check platform guardrails are secure", "passed": true},
-        {"item": "Check emergency lowering system works", "passed": true},
-        {"item": "Check controls are functional and labelled", "passed": true},
-        {"item": "Check outriggers/stabilisers deploy and lock correctly", "passed": true},
-        {"item": "Check tyres and wheels condition", "passed": true},
-        {"item": "Check hydraulic hoses for leaks or damage", "passed": true},
-        {"item": "Check SWL plate is present and legible", "passed": true},
-        {"item": "Check emergency stop function", "passed": true},
-        {"item": "Check battery or fuel level is adequate", "passed": true},
-        {"item": "Visual check for structural damage to boom and platform", "passed": true}
+        {
+          "item": "Check platform guardrails are secure",
+          "passed": true
+        },
+        {
+          "item": "Check emergency lowering system works",
+          "passed": true
+        },
+        {
+          "item": "Check controls are functional and labelled",
+          "passed": true
+        },
+        {
+          "item": "Check outriggers/stabilisers deploy and lock correctly",
+          "passed": true
+        },
+        {
+          "item": "Check tyres and wheels condition",
+          "passed": true
+        },
+        {
+          "item": "Check hydraulic hoses for leaks or damage",
+          "passed": true
+        },
+        {
+          "item": "Check SWL plate is present and legible",
+          "passed": true
+        },
+        {
+          "item": "Check emergency stop function",
+          "passed": true
+        },
+        {
+          "item": "Check battery or fuel level is adequate",
+          "passed": true
+        },
+        {
+          "item": "Visual check for structural damage to boom and platform",
+          "passed": true
+        }
       ],
       "flagged_items": [],
       "status": "active"
@@ -127,12 +191,30 @@
       "start_time": "2026-03-04T08:15:00",
       "end_time": "2026-03-04T11:30:00",
       "pre_check_results": [
-        {"item": "Check for cuts, tears or fraying", "passed": true},
-        {"item": "Check for chemical damage or discolouration", "passed": true},
-        {"item": "Check ID tag is legible and WLL is marked", "passed": true},
-        {"item": "Check stitching is intact throughout", "passed": true},
-        {"item": "Check thimbles and end fittings for wear", "passed": true},
-        {"item": "No knots or twists in sling", "passed": true}
+        {
+          "item": "Check for cuts, tears or fraying",
+          "passed": true
+        },
+        {
+          "item": "Check for chemical damage or discolouration",
+          "passed": true
+        },
+        {
+          "item": "Check ID tag is legible and WLL is marked",
+          "passed": true
+        },
+        {
+          "item": "Check stitching is intact throughout",
+          "passed": true
+        },
+        {
+          "item": "Check thimbles and end fittings for wear",
+          "passed": true
+        },
+        {
+          "item": "No knots or twists in sling",
+          "passed": true
+        }
       ],
       "flagged_items": [],
       "status": "completed"
@@ -144,13 +226,30 @@
       "start_time": "2026-03-04T09:20:00",
       "end_time": "2026-03-04T09:22:00",
       "pre_check_results": [
-        {"item": "Check each link for cracks or deformation", "passed": false},
-        {"item": "Check hooks for deformation and wear", "passed": true},
-        {"item": "Check safety latches operate correctly", "passed": true},
-        {"item": "Check ID tag or plate is legible", "passed": true},
-        {"item": "No bent or stretched links present", "passed": true}
+        {
+          "item": "Check each link for cracks or deformation",
+          "passed": false
+        },
+        {
+          "item": "Check hooks for deformation and wear",
+          "passed": true
+        },
+        {
+          "item": "Check safety latches operate correctly",
+          "passed": true
+        },
+        {
+          "item": "Check ID tag or plate is legible",
+          "passed": true
+        },
+        {
+          "item": "No bent or stretched links present",
+          "passed": true
+        }
       ],
-      "flagged_items": ["Check each link for cracks or deformation"],
+      "flagged_items": [
+        "Check each link for cracks or deformation"
+      ],
       "status": "flagged"
     },
     {
@@ -160,15 +259,42 @@
       "start_time": "2026-03-04T06:30:00",
       "end_time": "2026-03-04T10:00:00",
       "pre_check_results": [
-        {"item": "Check fuel level and inspect for leaks", "passed": true},
-        {"item": "Check engine oil level", "passed": true},
-        {"item": "Check coolant level", "passed": true},
-        {"item": "Check air filter condition", "passed": true},
-        {"item": "Check all cables and plugs for damage", "passed": true},
-        {"item": "Check earthing point is secure", "passed": true},
-        {"item": "Check exhaust for blockage or damage", "passed": true},
-        {"item": "Run test — check output voltage and frequency", "passed": true},
-        {"item": "Check emergency stop functions correctly", "passed": true}
+        {
+          "item": "Check fuel level and inspect for leaks",
+          "passed": true
+        },
+        {
+          "item": "Check engine oil level",
+          "passed": true
+        },
+        {
+          "item": "Check coolant level",
+          "passed": true
+        },
+        {
+          "item": "Check air filter condition",
+          "passed": true
+        },
+        {
+          "item": "Check all cables and plugs for damage",
+          "passed": true
+        },
+        {
+          "item": "Check earthing point is secure",
+          "passed": true
+        },
+        {
+          "item": "Check exhaust for blockage or damage",
+          "passed": true
+        },
+        {
+          "item": "Run test \u2014 check output voltage and frequency",
+          "passed": true
+        },
+        {
+          "item": "Check emergency stop functions correctly",
+          "passed": true
+        }
       ],
       "flagged_items": [],
       "status": "completed"
@@ -193,14 +319,14 @@
       "examination_date": "2025-11-15",
       "next_due": "2026-05-15",
       "cert_ref": "CERT-2025-0189",
-      "notes": "Full LOLER examination. Minor wear noted on outrigger pads — monitor.",
+      "notes": "Full LOLER examination. Minor wear noted on outrigger pads \u2014 monitor.",
       "passed": true,
       "type": "LOLER"
     },
     {
       "id": "insp-003",
       "asset_id": "asset-003",
-      "examiner": "Liebherr Service Engineer — D. Park",
+      "examiner": "Liebherr Service Engineer \u2014 D. Park",
       "examination_date": "2026-01-10",
       "next_due": "2027-01-10",
       "cert_ref": "LOLER-2026-0012",
