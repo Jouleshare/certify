@@ -86,3 +86,12 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 105-706-937
+192.168.40.83 - - [04/Mar/2026 17:09:42] "GET / HTTP/1.1" 200 -
+192.168.40.83 - - [04/Mar/2026 17:10:14] "GET / HTTP/1.1" 200 -
+192.168.40.83 - - [04/Mar/2026 17:10:14] "GET / HTTP/1.1" 200 -
+192.168.40.83 - - [04/Mar/2026 17:10:17] "GET /qr-batch HTTP/1.1" 200 -
+192.168.40.83 - - [04/Mar/2026 17:11:23] "GET /asset/new HTTP/1.1" 200 -
+ * Detected change in '/Users/jarvis/.openclaw/workspace/certify/certify_app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 105-706-937

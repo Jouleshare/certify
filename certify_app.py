@@ -536,17 +536,23 @@ def generate_qr_card(asset):
     qr_x, qr_y = (W - 400) // 2, y
     img.paste(qr_img, (qr_x, qr_y))
 
-    # "Certify." logo overlay in centre of QR
-    logo_bbox = draw.textbbox((0, 0), "Certify.", font=font_logo)
-    lw = logo_bbox[2] - logo_bbox[0]
-    lh = logo_bbox[3] - logo_bbox[1]
-    pad = 7
+    # Teal circle + white tick overlay in centre of QR
     cx = qr_x + 200
     cy = qr_y + 200
-    rx0, ry0 = cx - lw // 2 - pad, cy - lh // 2 - pad
-    rx1, ry1 = cx + lw // 2 + pad, cy + lh // 2 + pad
-    draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=5, fill=WHITE)
-    draw.text((rx0 + pad, ry0 + pad), "Certify.", fill=TEAL, font=font_logo)
+    # White outer ring (separates badge from QR dots)
+    draw.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], fill=WHITE)
+    # Teal filled circle
+    draw.ellipse([cx - 38, cy - 38, cx + 38, cy + 38], fill=TEAL)
+    # White tick — two thick line segments
+    tick_w = 6
+    # Short stroke (down-left portion of tick)
+    draw.line([(cx - 16, cy + 2), (cx - 4, cy + 14)], fill=WHITE, width=tick_w)
+    # Long stroke (up-right portion of tick)
+    draw.line([(cx - 4, cy + 14), (cx + 18, cy - 12)], fill=WHITE, width=tick_w)
+    # Round the line ends for a polished look
+    r = tick_w // 2
+    for px, py in [(cx - 16, cy + 2), (cx - 4, cy + 14), (cx + 18, cy - 12)]:
+        draw.ellipse([px - r, py - r, px + r, py + r], fill=WHITE)
 
     y = qr_y + 400 + 26
 
