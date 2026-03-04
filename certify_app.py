@@ -824,6 +824,27 @@ def check_start(asset_id):
     else:
         return jsonify({"success": True, "session_id": session_id, "status": "flagged", "flagged_items": flagged})
 
+@app.route("/check/<asset_id>/end", methods=["POST"])
+def check_end(asset_id):
+    """End active session from the operative check page — returns JSON."""
+    data = load_data()
+    session = next((s for s in data["sessions"]
+                    if s["asset_id"] == asset_id and s["status"] == "active"), None)
+    if not session:
+        return jsonify({"error": "No active session found"}), 404
+
+    session["end_time"] = now_iso()
+    session["status"] = "completed"
+
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "clear"
+            break
+
+    save_data(data)
+    return jsonify({"ok": True, "operator": session.get("operator_name", "Operative")})
+
+
 @app.route("/session/<session_id>/end", methods=["POST"])
 def session_end(session_id):
     data = load_data()

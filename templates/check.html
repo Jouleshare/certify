@@ -416,16 +416,32 @@
   </div>
   {% endif %}
 
-  <!-- Active session banner -->
+  <!-- Active session action card -->
   {% if active_session %}
-  <div class="banner banner-active">
-    <span class="banner-icon">🔵</span>
-    <div>
-      <strong>Currently in use — {{ active_session.operator_name }}</strong><br>
-      Session started {{ active_session.start_time[:16].replace('T', ' at ') }}.
-      Please contact your site manager to close the current session before starting a new one.
+  <div id="sessionActionCard" style="background:#1e293b;border:1px solid rgba(56,189,248,0.25);border-radius:14px;padding:24px;margin-bottom:20px;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:12px;">🔵</div>
+    <div style="font-size:1.1rem;font-weight:700;color:#f1f5f9;margin-bottom:6px;">Session in Progress</div>
+    <div style="font-size:0.9rem;color:#94a3b8;margin-bottom:4px;">Operative: <strong style="color:#f1f5f9;">{{ active_session.operator_name }}</strong></div>
+    <div style="font-size:0.85rem;color:#64748b;margin-bottom:24px;">Started {{ active_session.start_time[:16].replace('T', ' at ') }}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <button onclick="endSession()" style="width:100%;padding:16px;background:#34d399;color:#0f172a;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">
+        ✅ End My Session
+      </button>
+      <button onclick="showNewInspection()" style="width:100%;padding:16px;background:rgba(255,255,255,0.06);color:#f1f5f9;border:1px solid rgba(255,255,255,0.12);border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;">
+        📋 Start New Inspection
+      </button>
     </div>
   </div>
+
+  <!-- Session ended confirmation -->
+  <div id="sessionEndedCard" style="display:none;background:#1e293b;border:1px solid rgba(52,211,153,0.3);border-radius:14px;padding:32px;text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">✅</div>
+    <div style="font-size:1.2rem;font-weight:700;color:#34d399;margin-bottom:8px;">Session Ended</div>
+    <div style="font-size:0.9rem;color:#94a3b8;" id="sessionEndedMsg">Session closed successfully.</div>
+  </div>
+
+  <!-- New inspection form (hidden by default when session active) -->
+  <div id="newInspectionForm" style="display:none;">
   {% else %}
 
   <!-- Result panel (shown after submission) -->
@@ -497,6 +513,8 @@
   </button>
   <div class="hint-text" id="hintText">Pass all checks, sign, and enter your name to start</div>
 
+  {% if active_session %}</div>{% endif %}
+
   {% endif %}
 
 </div>
@@ -505,6 +523,30 @@
   const checklist = {{ checklist | tojson }};
   const assetId = "{{ asset.id }}";
   const checks = new Array(checklist.length).fill(null);
+
+  async function endSession() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Ending session...';
+    try {
+      const res = await fetch(`/check/${assetId}/end`, { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('sessionActionCard').style.display = 'none';
+      document.getElementById('sessionEndedCard').style.display = 'block';
+      document.getElementById('sessionEndedMsg').textContent =
+        `Session closed for ${data.operator || 'operative'}. Have a safe shift.`;
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = '✅ End My Session';
+      alert('Could not end session. Please try again.');
+    }
+  }
+
+  function showNewInspection() {
+    document.getElementById('sessionActionCard').style.display = 'none';
+    const form = document.getElementById('newInspectionForm');
+    if (form) form.style.display = 'block';
+  }
   let photoFiles = [];
 
   // ── Checklist ──────────────────────────────────────────────────────────────
