@@ -128,6 +128,49 @@
 
     .no-results { text-align: center; padding: 40px 20px; color: #475569; display: none; }
 
+    /* The Skip */
+    .skip-section {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(251,191,36,0.04),
+        rgba(251,191,36,0.04) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      border: 2px dashed rgba(251,191,36,0.3);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .skip-heading { font-size: 16px; font-weight: 800; color: #fbbf24; margin-bottom: 2px; }
+    .skip-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .skip-row {
+      background: rgba(15,23,42,0.6);
+      border: 1px solid rgba(251,191,36,0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .skip-info { flex: 1; min-width: 0; }
+    .skip-name { font-size: 14px; font-weight: 700; color: #94a3b8; text-decoration: line-through; }
+    .skip-serial { font-size: 12px; color: #475569; }
+    .btn-confirm-bin {
+      background: rgba(251,191,36,0.1);
+      color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-confirm-bin:hover { background: rgba(251,191,36,0.2); }
+
     /* Recent requests section */
     .recent-section { margin-top: 28px; }
     .recent-heading { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #475569; margin-bottom: 10px; }
@@ -279,6 +322,23 @@
       </span>
       <span class="acc-arrow">›</span>
     </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- 🗑️ The Skip — failed slings awaiting disposal -->
+  {% if skip_items %}
+  <div class="skip-section" id="skipSection">
+    <div class="skip-heading">🗑️ The Skip</div>
+    <div class="skip-sub">{{ skip_items|length }} sling{{ 's' if skip_items|length != 1 }} living on borrowed time. Get them to the bin.</div>
+    {% for item in skip_items %}
+    <div class="skip-row" id="skip-{{ item.id }}">
+      <div class="skip-info">
+        <div class="skip-name">{{ item.name }}</div>
+        <div class="skip-serial">{{ item.serial or '—' }} · {{ item.type_info.get('label','') }}</div>
+      </div>
+      <button class="btn-confirm-bin" onclick="confirmBinned('{{ item.id }}', this)">☑ Gone to skip</button>
+    </div>
     {% endfor %}
   </div>
   {% endif %}
@@ -456,6 +516,29 @@
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
     applyFilters();
+  }
+
+  // Confirm binned from skip section
+  async function confirmBinned(assetId, btn) {
+    btn.disabled = true;
+    btn.textContent = '✅ Done';
+    try { await fetch(`/check/${assetId}/mark-disposed`, { method: 'POST' }); } catch(e) {}
+    const row = document.getElementById(`skip-${assetId}`);
+    if (row) {
+      row.style.transition = 'opacity 0.4s';
+      row.style.opacity = '0';
+      setTimeout(() => {
+        row.remove();
+        const remaining = document.querySelectorAll('#skipSection .skip-row').length;
+        if (remaining === 0) {
+          const sec = document.getElementById('skipSection');
+          if (sec) { sec.style.transition = 'opacity 0.3s'; sec.style.opacity='0'; setTimeout(()=>sec.remove(),300); }
+        } else {
+          const sub = document.querySelector('#skipSection .skip-sub');
+          if (sub) sub.textContent = `${remaining} sling${remaining!==1?'s':''} living on borrowed time. Get them to the bin.`;
+        }
+      }, 400);
+    }
   }
 
   // Modal

@@ -1012,6 +1012,32 @@ def check_quick_start(asset_id):
     return jsonify({"success": True, "status": "active", "operator": operator})
 
 
+@app.route("/check/<asset_id>/to-bin", methods=["POST"])
+def to_bin(asset_id):
+    """Mark a disposable accessory as 'to_bin' — failed but not yet physically removed."""
+    data = load_data()
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "to_bin"
+            a["last_check"] = now_iso()
+            break
+    save_data(data)
+    return jsonify({"success": True, "status": "to_bin"})
+
+
+@app.route("/check/<asset_id>/mark-disposed", methods=["POST"])
+def mark_disposed(asset_id):
+    """Mark a disposable accessory as physically disposed — removes it from the active store."""
+    data = load_data()
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = "disposed"
+            a["last_check"] = now_iso()
+            break
+    save_data(data)
+    return jsonify({"success": True, "status": "disposed"})
+
+
 @app.route("/check/<asset_id>/accessory-check", methods=["POST"])
 def check_accessory(asset_id):
     """Simple pass/fail check for lifting accessories — no session or checklist."""
@@ -1357,15 +1383,19 @@ def lifting_store(site_slug):
     hcs  = {h["id"]: h for h in data.get("hire_companies", [])}
 
     accessories = []
+    skip_items  = []
     for a in data["assets"]:
-        if a.get("type") in LIFTING_ACCESSORY_TYPES \
-                and a.get("site") == site_name \
-                and a.get("status") not in ("off_hired", "disposed"):
-            a = dict(a)
-            a["computed_status"] = compute_status(a)
-            a["type_info"] = EQUIPMENT_TYPES.get(a["type"], {})
-            a["hire_company"] = hcs.get(a.get("hire_company_id", ""), {})
-            accessories.append(a)
+        if a.get("type") in LIFTING_ACCESSORY_TYPES and a.get("site") == site_name:
+            if a.get("status") == "to_bin":
+                a = dict(a)
+                a["type_info"] = EQUIPMENT_TYPES.get(a["type"], {})
+                skip_items.append(a)
+            elif a.get("status") not in ("off_hired", "disposed"):
+                a = dict(a)
+                a["computed_status"] = compute_status(a)
+                a["type_info"] = EQUIPMENT_TYPES.get(a["type"], {})
+                a["hire_company"] = hcs.get(a.get("hire_company_id", ""), {})
+                accessories.append(a)
 
     # Group by category label
     by_type = {}
@@ -1381,6 +1411,7 @@ def lifting_store(site_slug):
                            site_name=site_name,
                            site_slug=site_slug,
                            by_type=by_type,
+                           skip_items=skip_items,
                            total=len(accessories),
                            flagged=sum(1 for a in accessories if a["computed_status"] == "flagged"),
                            overdue=sum(1 for a in accessories if a["computed_status"] == "overdue"),

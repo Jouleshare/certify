@@ -223,11 +223,22 @@
     <div class="result-countdown" id="countdownPass"></div>
   </div>
 
-  <!-- Fail: disposable (slings) -->
+  <!-- Fail: disposable (slings) — Yes/No confirmation -->
   <div class="result-panel fail" id="resultFailDisposable" {% if not disposable %}style="display:none"{% endif %}>
     <div class="result-icon">🗑️</div>
     <div class="result-title" style="color:#f87171;">Remove &amp; Dispose</div>
-    <div class="result-sub"><strong>This item must be disposed of immediately.</strong><br>Do not return it to the store. Cut or destroy the sling so it cannot be reused.</div>
+    <div class="result-sub"><strong>This sling must be disposed of — do not put it back.</strong><br>Cut or destroy it so it cannot be reused.</div>
+    <div style="margin-top:20px;margin-bottom:4px;font-size:13px;font-weight:700;color:#64748b;text-align:center;">Have you removed it from site?</div>
+    <div style="display:flex;gap:12px;margin-top:10px;">
+      <button id="btnYesDisposed" onclick="confirmDispose('disposed')"
+        style="flex:1;padding:16px;background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.3);border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;">
+        ✅ Yes, it's gone
+      </button>
+      <button id="btnToBin" onclick="confirmDispose('to_bin')"
+        style="flex:1;padding:16px;background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.25);border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;">
+        🗑️ Not yet
+      </button>
+    </div>
     <div class="result-countdown" id="countdownFailDisposable"></div>
   </div>
 
@@ -378,6 +389,31 @@
     }
   }
 
+  async function confirmDispose(action) {
+    // action: 'disposed' (yes, gone) or 'to_bin' (not yet)
+    const btnY = document.getElementById('btnYesDisposed');
+    const btnN = document.getElementById('btnToBin');
+    btnY.disabled = btnN.disabled = true;
+
+    const route = action === 'disposed' ? 'mark-disposed' : 'to-bin';
+    try {
+      await fetch(`/check/${assetId}/${route}`, { method: 'POST' });
+    } catch(e) { /* best effort */ }
+
+    const cdEl = document.getElementById('countdownFailDisposable');
+    const returnUrl = localStorage.getItem('certify_store_return');
+    if (returnUrl) localStorage.removeItem('certify_store_return');
+    const dest = returnUrl || document.referrer || '/';
+
+    if (action === 'disposed') {
+      cdEl.textContent = '✅ Removed. Returning to store…';
+      setTimeout(() => window.location.href = dest, 1200);
+    } else {
+      cdEl.textContent = '🗑️ Added to the skip. Returning to store…';
+      setTimeout(() => window.location.href = dest, 1400);
+    }
+  }
+
   async function submitCheck() {
     const name    = storedName    || document.getElementById('operatorName').value.trim();
     const company = storedCompany || document.getElementById('companyName').value.trim();
@@ -401,8 +437,8 @@
       document.getElementById('checkForm').style.display = 'none';
 
       // Pick result panel
-      let resultPanel;
       const isDisposable = {{ 'true' if disposable else 'false' }};
+      let resultPanel;
       if (data.status === 'clear') {
         resultPanel = document.getElementById('resultPass');
         document.getElementById('resultPassMsg').textContent =
@@ -414,7 +450,10 @@
       }
       resultPanel.style.display = 'block';
 
-      // Always auto-return — store URL if available, otherwise go back
+      // Disposable fail: let Yes/No buttons handle the redirect — no auto-countdown
+      if (data.status !== 'clear' && isDisposable) return;
+
+      // Pass or reusable fail: auto-return after 2s
       const returnUrl = localStorage.getItem('certify_store_return');
       if (returnUrl) localStorage.removeItem('certify_store_return');
       const dest = returnUrl || document.referrer || '/';
