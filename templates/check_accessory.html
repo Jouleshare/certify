@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Certify — Visual Inspection</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-size: 20px; font-weight: 800; color: #fff; }
+    .logo span { color: #38bdf8; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Asset header */
+    .asset-header {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .asset-type-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(251,146,60,0.15);
+      color: #fb923c;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .asset-name { font-size: 24px; font-weight: 800; color: #f1f5f9; margin-bottom: 6px; }
+    .asset-meta { font-size: 13px; color: #64748b; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+    /* Current status pill */
+    .current-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .status-clear   { background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+    .status-flagged { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+    .status-overdue { background: rgba(251,191,36,0.12);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+
+    /* Pass / Fail toggle */
+    .result-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .result-btn {
+      padding: 22px 16px;
+      border-radius: 14px;
+      border: 2px solid;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+    .result-btn .btn-icon { font-size: 28px; }
+    .btn-pass {
+      border-color: rgba(52,211,153,0.25);
+      color: #475569;
+    }
+    .btn-pass:hover { border-color: #34d399; color: #34d399; }
+    .btn-pass.selected {
+      background: rgba(52,211,153,0.12);
+      border-color: #34d399;
+      color: #34d399;
+    }
+    .btn-fail {
+      border-color: rgba(248,113,113,0.25);
+      color: #475569;
+    }
+    .btn-fail:hover { border-color: #f87171; color: #f87171; }
+    .btn-fail.selected {
+      background: rgba(248,113,113,0.1);
+      border-color: #f87171;
+      color: #f87171;
+    }
+
+    /* Form fields */
+    .field-block {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 16px;
+      color: #f1f5f9;
+      font-family: inherit;
+    }
+    .field-input:focus, .field-textarea:focus { outline: none; border-color: #38bdf8; }
+    .field-input::placeholder, .field-textarea::placeholder { color: #475569; }
+    .field-textarea { resize: none; min-height: 80px; margin-top: 0; }
+
+    /* Fault block — hidden until FAIL selected */
+    #faultBlock { display: none; }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%;
+      padding: 17px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-submit:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-submit.pass { background: #34d399; color: #0f172a; }
+    .btn-submit.pass:not(:disabled):hover { background: #6ee7b7; }
+    .btn-submit.fail { background: #f87171; color: #fff; }
+    .btn-submit.fail:not(:disabled):hover { background: #fca5a5; }
+    .hint { font-size: 12px; color: #475569; text-align: center; margin-top: 10px; }
+
+    /* Result panel */
+    .result-panel {
+      border-radius: 14px;
+      padding: 32px 24px;
+      text-align: center;
+      display: none;
+      margin-bottom: 16px;
+    }
+    .result-panel.pass { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25); }
+    .result-panel.fail { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); }
+    .result-icon { font-size: 3rem; margin-bottom: 12px; }
+    .result-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+    .result-panel.pass .result-title { color: #34d399; }
+    .result-panel.fail .result-title { color: #f87171; }
+    .result-sub { font-size: 14px; color: #94a3b8; }
+
+    /* Hire company banner */
+    .hire-banner {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .hire-banner strong { color: #64748b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Certify<span>.</span></div>
+</header>
+
+<div class="container">
+
+  <!-- Result panels (shown after submit) -->
+  <div class="result-panel pass" id="resultPass">
+    <div class="result-icon">✅</div>
+    <div class="result-title">Marked Clear</div>
+    <div class="result-sub" id="resultPassMsg">Item confirmed fit for use.</div>
+  </div>
+  <div class="result-panel fail" id="resultFail">
+    <div class="result-icon">🚫</div>
+    <div class="result-title">Fault Reported</div>
+    <div class="result-sub">Item flagged. Hire company has been notified.</div>
+  </div>
+
+  <!-- Asset header -->
+  <div class="asset-header" id="assetHeader">
+    <div class="asset-type-badge">{{ asset.type_info.get('label', asset.type) }}</div>
+    <div class="asset-name">{{ asset.name }}</div>
+    <div class="asset-meta">
+      <span>📋 {{ asset.serial or '—' }}</span>
+      <span>📍 {{ asset.site }}</span>
+    </div>
+    <div>
+      {% set cs = asset.computed_status %}
+      <span class="current-status status-{{ cs }}">
+        {% if cs == 'clear' %}✓ Currently Clear
+        {% elif cs == 'flagged' %}✕ Currently Flagged
+        {% elif cs == 'overdue' %}⚠ Thorough Exam Overdue
+        {% else %}{{ cs | title }}{% endif %}
+      </span>
+    </div>
+    {% if hire_company %}
+    <div style="margin-top:12px;font-size:12px;color:#475569;">🏢 {{ hire_company.name }}</div>
+    {% endif %}
+  </div>
+
+  {% if asset.computed_status == 'flagged' and asset.flagged_items %}
+  <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#f87171;">
+    <strong>Current fault:</strong> {{ asset.flagged_items[0] }}
+  </div>
+  {% endif %}
+
+  <!-- Main form -->
+  <div id="checkForm">
+    <!-- Pass / Fail toggle -->
+    <div class="result-toggle">
+      <button class="result-btn btn-pass" id="btnPass" onclick="selectResult('pass')">
+        <span class="btn-icon">✓</span>
+        PASS
+      </button>
+      <button class="result-btn btn-fail" id="btnFail" onclick="selectResult('fail')">
+        <span class="btn-icon">✕</span>
+        FAIL
+      </button>
+    </div>
+
+    <!-- Fault description (shown on FAIL) -->
+    <div class="field-block" id="faultBlock">
+      <div class="field-label">What is the fault? (Required)</div>
+      <textarea class="field-textarea" id="faultDesc" placeholder="Describe the defect…" oninput="updateSubmit()"></textarea>
+    </div>
+
+    <!-- Operator name -->
+    <div class="field-block">
+      <div class="field-label">Your Name (Required)</div>
+      <input type="text" class="field-input" id="operatorName" placeholder="Full name" oninput="updateSubmit()" style="margin-bottom:12px;">
+      <div class="field-label">Company (Optional)</div>
+      <input type="text" class="field-input" id="companyName" placeholder="Your company / subcontractor">
+    </div>
+
+    <button class="btn-submit" id="submitBtn" disabled onclick="submitCheck()">
+      Select Pass or Fail
+    </button>
+    <div class="hint" id="hintText">Select Pass or Fail and enter your name</div>
+  </div>
+
+</div>
+
+<script>
+  const assetId = "{{ asset.id }}";
+  let selectedResult = null;
+
+  function selectResult(r) {
+    selectedResult = r;
+    document.getElementById('btnPass').classList.toggle('selected', r === 'pass');
+    document.getElementById('btnFail').classList.toggle('selected', r === 'fail');
+    document.getElementById('faultBlock').style.display = r === 'fail' ? 'block' : 'none';
+    updateSubmit();
+  }
+
+  function updateSubmit() {
+    const name  = document.getElementById('operatorName').value.trim();
+    const fault = document.getElementById('faultDesc').value.trim();
+    const btn   = document.getElementById('submitBtn');
+    const hint  = document.getElementById('hintText');
+
+    if (!selectedResult) {
+      btn.disabled = true;
+      btn.className = 'btn-submit';
+      btn.textContent = 'Select Pass or Fail';
+      hint.textContent = 'Select Pass or Fail and enter your name';
+      return;
+    }
+
+    const needsFault = selectedResult === 'fail' && !fault;
+    const ready = name && !needsFault;
+
+    btn.disabled = !ready;
+    if (selectedResult === 'pass') {
+      btn.className = 'btn-submit pass';
+      btn.textContent = ready ? 'Mark as Clear ✓' : 'Mark as Clear';
+      hint.textContent = name ? 'Ready to mark clear' : 'Enter your name to continue';
+    } else {
+      btn.className = 'btn-submit fail';
+      btn.textContent = ready ? 'Report Fault ✕' : 'Report Fault';
+      hint.textContent = !fault ? 'Describe the fault to continue' : (!name ? 'Enter your name to continue' : 'Ready to report fault');
+    }
+  }
+
+  async function submitCheck() {
+    const name    = document.getElementById('operatorName').value.trim();
+    const company = document.getElementById('companyName').value.trim();
+    const fault   = document.getElementById('faultDesc').value.trim();
+    const btn     = document.getElementById('submitBtn');
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    const fd = new FormData();
+    fd.append('operator_name', name);
+    fd.append('company_name', company);
+    fd.append('result', selectedResult);
+    fd.append('fault_description', fault);
+
+    try {
+      const res  = await fetch(`/check/${assetId}/accessory-check`, { method: 'POST', body: fd });
+      const data = await res.json();
+
+      document.getElementById('assetHeader').style.display = 'none';
+      document.getElementById('checkForm').style.display = 'none';
+
+      if (data.status === 'clear') {
+        document.getElementById('resultPass').style.display = 'block';
+        document.getElementById('resultPassMsg').textContent =
+          `Marked clear by ${data.operator}. Item is fit for use.`;
+      } else {
+        document.getElementById('resultFail').style.display = 'block';
+      }
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = selectedResult === 'pass' ? 'Mark as Clear ✓' : 'Report Fault ✕';
+      alert('Error submitting. Please try again.');
+    }
+  }
+</script>
+
+</body>
+</html>

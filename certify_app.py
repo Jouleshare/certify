@@ -424,6 +424,8 @@ def now_iso():
 def today_str():
     return date.today().isoformat()
 
+LIFTING_ACCESSORY_TYPES = {"web_sling", "round_sling", "chain_sling", "shackle", "eyebolt"}
+
 def current_iso_week():
     """Return current ISO year-week string, e.g. '2026-W10'."""
     iso = date.today().isocalendar()
@@ -767,6 +769,16 @@ def check_page(asset_id):
     asset["days_until_inspection"] = days
     asset["inspection_overdue"] = days is not None and days < 0
 
+    # Lifting accessories get a simplified pass/fail flow — no daily session tracking
+    if asset["type"] in LIFTING_ACCESSORY_TYPES:
+        hire_company = None
+        hc_id = asset.get("hire_company_id")
+        if hc_id:
+            hire_company = next((h for h in data.get("hire_companies", []) if h["id"] == hc_id), None)
+        return render_template("check_accessory.html",
+                               asset=asset,
+                               hire_company=hire_company)
+
     active_session = next((s for s in data["sessions"]
                            if s["asset_id"] == asset_id and s["status"] == "active"), None)
 
@@ -983,6 +995,69 @@ def check_quick_start(asset_id):
 
     save_data(data)
     return jsonify({"success": True, "status": "active", "operator": operator})
+
+
+@app.route("/check/<asset_id>/accessory-check", methods=["POST"])
+def check_accessory(asset_id):
+    """Simple pass/fail check for lifting accessories — no session or checklist."""
+    data = load_data()
+    asset = next((a for a in data["assets"] if a["id"] == asset_id), None)
+    if not asset:
+        return jsonify({"error": "Asset not found"}), 404
+
+    operator = request.form.get("operator_name", "").strip()
+    company  = request.form.get("company_name", "").strip()
+    result   = request.form.get("result", "pass")  # "pass" or "fail"
+    fault    = request.form.get("fault_description", "").strip()
+
+    new_status = "clear" if result == "pass" else "flagged"
+    flagged_items = [fault] if result == "fail" and fault else (["Visual inspection failed"] if result == "fail" else [])
+
+    for a in data["assets"]:
+        if a["id"] == asset_id:
+            a["status"] = new_status
+            a["last_check"] = now_iso()
+            a["last_check_operator"] = operator
+            a["flagged_items"] = flagged_items
+            break
+
+    # Minimal audit record
+    data["sessions"].append({
+        "id": new_id(),
+        "asset_id": asset_id,
+        "operator_name": operator,
+        "company_name": company,
+        "start_time": now_iso(),
+        "iso_week": current_iso_week(),
+        "end_time": now_iso(),
+        "pre_check_results": [],
+        "weekly_check_results": [],
+        "weekly_check_done": False,
+        "flagged_items": flagged_items,
+        "operator_notes": fault,
+        "photos": [],
+        "signature": None,
+        "status": new_status
+    })
+
+    save_data(data)
+
+    # Fault email to hire company
+    if result == "fail":
+        hc_id = asset.get("hire_company_id")
+        if hc_id:
+            hc = next((h for h in data["hire_companies"] if h["id"] == hc_id), None)
+            if hc and hc.get("maintenance_email"):
+                send_fault_email(
+                    to_email=hc["maintenance_email"],
+                    contact_name=hc.get("maintenance_contact", "Team"),
+                    asset=asset,
+                    flagged_items=flagged_items,
+                    operator=operator,
+                    site=asset.get("site", "Unknown Site")
+                )
+
+    return jsonify({"success": True, "status": new_status, "operator": operator})
 
 
 @app.route("/check/<asset_id>/end", methods=["POST"])
