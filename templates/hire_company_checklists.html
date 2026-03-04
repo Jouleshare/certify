@@ -93,14 +93,15 @@
   <div class="section-label">Custom checklists ({{ custom_checklists|length }})</div>
   {% for eq_type, items in custom_checklists.items() %}
   {% set eq_info = equipment_types.get(eq_type, {}) %}
+  {% set eq_label_safe = eq_info.get('label', eq_type) %}
   <div class="checklist-card">
     <div class="checklist-card-info">
-      <div class="checklist-card-type">{{ eq_info.get('label', eq_type) }}</div>
+      <div class="checklist-card-type">{{ eq_label_safe }}</div>
       <div class="checklist-card-count">{{ items|length }} checks · overrides standard {{ eq_info.get('regulation', 'LOLER') }} checklist</div>
     </div>
     <div class="checklist-card-actions">
       <a href="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}" class="btn-edit">Edit</a>
-      <form method="POST" action="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}/delete" onsubmit="return confirm('Remove custom checklist for {{ eq_info.get(\'label\', eq_type) }}?')">
+      <form method="POST" action="/hire-companies/{{ hc.id }}/checklist/{{ eq_type }}/delete" onsubmit="return confirm('Remove custom checklist for {{ eq_label_safe }}?')">
         <button type="submit" class="btn-remove">Remove</button>
       </form>
     </div>
