@@ -387,10 +387,8 @@
 
 <header>
   <div style="display:flex;align-items:center;gap:12px;">
-    <a href="/" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;" title="Back to dashboard">✕</a>
     <div class="logo">Certify<span>.</span></div>
   </div>
-  <a href="/" class="back-link" style="font-size:12px;">← Dashboard</a>
 </header>
 
 <div class="container">
@@ -425,7 +423,7 @@
     <div>
       <strong>Currently in use — {{ active_session.operator_name }}</strong><br>
       Session started {{ active_session.start_time[:16].replace('T', ' at ') }}.
-      Go to the <a href="/asset/{{ asset.id }}" style="color:#7dd3fc;">asset page</a> to end their session first.
+      Please contact your site manager to close the current session before starting a new one.
     </div>
   </div>
   {% else %}
