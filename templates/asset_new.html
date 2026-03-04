@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify — Register Asset</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    a { text-decoration: none; color: inherit; }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 22px; font-weight: 800; color: #fff; }
+    .logo span { color: #38bdf8; }
+    .back-link { font-size: 13px; color: #64748b; }
+    .back-link:hover { color: #94a3b8; }
+
+    main { max-width: 680px; margin: 0 auto; padding: 32px 24px; }
+
+    h1 { font-size: 24px; font-weight: 800; color: #f1f5f9; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+    .form-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .form-section {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .form-section:last-child { border-bottom: none; }
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field-group input,
+    .field-group select {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #f1f5f9;
+      font-family: inherit;
+      width: 100%;
+    }
+    .field-group input:focus,
+    .field-group select:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .field-group input::placeholder { color: #475569; }
+    .field-group select option { background: #1e293b; }
+
+    .type-preview {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .type-preview-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .type-detail {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .detail-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip-reg-loler { background: rgba(99,102,241,0.15); color: #818cf8; }
+    .chip-reg-puwer { background: rgba(52,211,153,0.15); color: #34d399; }
+    .chip-interval { background: rgba(251,191,36,0.12); color: #fbbf24; }
+    .checklist-preview {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+    .checklist-preview li { list-style: none; }
+    .checklist-preview li::before { content: '✓ '; color: #38bdf8; }
+
+    .form-footer {
+      padding: 20px 24px;
+      background: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-save {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:hover { background: #7dd3fc; }
+    .btn-cancel {
+      font-size: 13px;
+      color: #64748b;
+    }
+    .btn-cancel:hover { color: #94a3b8; }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Certify<span>.</span></div>
+  <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main>
+  <h1>Register Asset</h1>
+  <p class="subtitle">Add a new piece of plant or equipment to the inspection register.</p>
+
+  <form method="POST" action="/asset/new">
+    <div class="form-card">
+
+      <!-- Equipment type -->
+      <div class="form-section">
+        <div class="form-section-title">Equipment Type</div>
+        <div class="form-grid full">
+          <div class="field-group">
+            <label>Type</label>
+            <select name="type" id="typeSelect" onchange="updatePreview()">
+              <optgroup label="Lifting Accessories — LOLER 6 months">
+                <option value="web_sling">Web Sling</option>
+                <option value="round_sling">Round Sling</option>
+                <option value="chain_sling">Chain Sling</option>
+                <option value="shackle">Shackle</option>
+                <option value="eyebolt">Eyebolt</option>
+              </optgroup>
+              <optgroup label="Lifting Equipment — LOLER 6 months">
+                <option value="mewp">MEWP / Cherry Picker</option>
+                <option value="construction_hoist">Construction Hoist / Personnel Hoist</option>
+                <option value="mast_climber">Mast Climbing Work Platform (MCWP)</option>
+                <option value="hoist">Chain Hoist / Block</option>
+                <option value="forklift">Forklift Truck</option>
+                <option value="telehandler">Telehandler</option>
+              </optgroup>
+              <optgroup label="Lifting Equipment — LOLER 12 months">
+                <option value="tower_crane">Tower Crane</option>
+                <option value="crane_mobile">Mobile Crane</option>
+                <option value="overhead_crane">Overhead / Gantry Crane</option>
+              </optgroup>
+              <optgroup label="Work Equipment — PUWER 12 months">
+                <option value="generator">Generator</option>
+                <option value="compressor">Air Compressor</option>
+                <option value="excavator">Excavator / 360</option>
+                <option value="dumper">Dumper / Site Dumper</option>
+                <option value="lighting_tower">Lighting Tower</option>
+                <option value="bess">BESS / Battery Energy Storage System</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <!-- Type preview -->
+        <div class="type-preview" id="typePreview"></div>
+      </div>
+
+      <!-- Identity -->
+      <div class="form-section">
+        <div class="form-section-title">Equipment Details</div>
+        <div class="form-grid">
+          <div class="field-group" style="grid-column:1/-1;">
+            <label>Asset Name / Description *</label>
+            <input type="text" name="name" placeholder="e.g. Red Web Sling 2T, Genie GS2632 MEWP" required>
+          </div>
+          <div class="field-group">
+            <label>Serial Number</label>
+            <input type="text" name="serial" placeholder="e.g. WS-001">
+          </div>
+          <div class="field-group">
+            <label>Manufacturer</label>
+            <input type="text" name="manufacturer" placeholder="e.g. Genie, Aggreko">
+          </div>
+          <div class="field-group">
+            <label>Year of Manufacture</label>
+            <input type="text" name="year" placeholder="e.g. 2022">
+          </div>
+          <div class="field-group">
+            <label>Site / Location</label>
+            <input type="text" name="site" placeholder="e.g. Canary Wharf Phase 2">
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspection -->
+      <div class="form-section">
+        <div class="form-section-title">Inspection Status</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Last Examination Date</label>
+            <input type="date" name="last_exam_date" id="lastExamDate" onchange="suggestNext()">
+          </div>
+          <div class="field-group">
+            <label>Next Due (auto-calculated)</label>
+            <input type="text" id="nextDuePreview" readonly placeholder="Enter last exam date" style="color:#64748b;">
+          </div>
+        </div>
+        <p style="font-size:12px;color:#475569;margin-top:10px;">
+          The next examination due date will be set automatically based on the equipment type and LOLER/PUWER interval.
+        </p>
+      </div>
+
+      <div class="form-footer">
+        <a href="/" class="btn-cancel">Cancel</a>
+        <button type="submit" class="btn-save">Register Asset</button>
+      </div>
+
+    </div>
+  </form>
+</main>
+
+<script>
+  const equipmentTypes = {{ equipment_types | tojson }};
+
+  function updatePreview() {
+    const type = document.getElementById('typeSelect').value;
+    const info = equipmentTypes[type];
+    if (!info) return;
+
+    const regClass = info.regulation === 'LOLER' ? 'chip-reg-loler' : 'chip-reg-puwer';
+    const checks = info.checklist.slice(0, 5);
+    const more = info.checklist.length - 5;
+
+    document.getElementById('typePreview').innerHTML = `
+      <div class="type-preview-label">Checklist Preview</div>
+      <div class="type-detail">
+        <span class="detail-chip ${regClass}">${info.regulation}</span>
+        <span class="detail-chip chip-interval">Every ${info.inspection_interval_months} months</span>
+        <span class="detail-chip" style="background:rgba(255,255,255,0.05);color:#64748b;">${info.category}</span>
+      </div>
+      <ul class="checklist-preview">
+        ${checks.map(c => `<li>${c}</li>`).join('')}
+        ${more > 0 ? `<li style="color:#475569;">+ ${more} more checks</li>` : ''}
+      </ul>
+    `;
+    suggestNext();
+  }
+
+  function suggestNext() {
+    const type = document.getElementById('typeSelect').value;
+    const info = equipmentTypes[type];
+    const examDate = document.getElementById('lastExamDate').value;
+    const preview = document.getElementById('nextDuePreview');
+    if (!examDate || !info) { preview.value = ''; return; }
+    const d = new Date(examDate);
+    d.setMonth(d.getMonth() + info.inspection_interval_months);
+    preview.value = d.toISOString().slice(0, 10);
+  }
+
+  // Init on load
+  updatePreview();
+</script>
+
+</body>
+</html>

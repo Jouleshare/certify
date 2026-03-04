@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify — {{ asset.name }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 22px; font-weight: 800; color: #fff; }
+    .logo span { color: #38bdf8; }
+    .back-link {
+      font-size: 13px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-link:hover { color: #94a3b8; }
+
+    main { max-width: 900px; margin: 0 auto; padding: 24px; }
+
+    .page-header {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .asset-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .asset-name { font-size: 26px; font-weight: 800; color: #f1f5f9; margin-bottom: 6px; }
+    .asset-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-status-clear { background: rgba(52,211,153,0.15); color: #34d399; }
+    .badge-status-active { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .badge-status-flagged { background: rgba(248,113,113,0.15); color: #f87171; }
+    .badge-status-overdue { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .badge-reg { background: rgba(255,255,255,0.07); color: #94a3b8; }
+    .badge-type-acc { background: rgba(251,146,60,0.15); color: #fb923c; }
+    .badge-type-lift { background: rgba(99,102,241,0.15); color: #818cf8; }
+    .badge-type-work { background: rgba(52,211,153,0.15); color: #34d399; }
+
+    .asset-meta {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .asset-meta span strong { color: #94a3b8; }
+
+    .inspection-info {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .due-label { font-size: 13px; color: #64748b; }
+    .due-value { font-size: 16px; font-weight: 700; }
+    .due-ok { color: #64748b; }
+    .due-soon { color: #fbbf24; }
+    .due-overdue { color: #f87171; }
+
+    .btn-check-now {
+      background: #38bdf8;
+      color: #0f172a;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-check-now:hover { background: #7dd3fc; }
+    .btn-delete {
+      background: rgba(248,113,113,0.1);
+      color: #f87171;
+      border: 1px solid rgba(248,113,113,0.2);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-delete:hover { background: rgba(248,113,113,0.2); }
+
+    /* Active session card */
+    .active-card {
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .active-info .label { font-size: 11px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 4px; }
+    .active-info .name { font-size: 18px; font-weight: 800; color: #f1f5f9; }
+    .active-info .since { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .btn-end {
+      background: #f87171;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-end:hover { background: #fca5a5; }
+
+    /* Sections */
+    .section {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .section-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-head h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .section-body { padding: 20px 24px; }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #f1f5f9;
+      font-family: inherit;
+    }
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .field-group textarea { resize: vertical; min-height: 70px; }
+    .field-group select option { background: #1e293b; }
+
+    .radio-row { display: flex; gap: 16px; align-items: center; padding: 8px 0; }
+    .radio-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #cbd5e1;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+    .radio-row input[type=radio] { width: 18px; height: 18px; accent-color: #38bdf8; }
+
+    .btn-submit-form {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit-form:hover { background: #7dd3fc; }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #64748b;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .data-table td {
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .pass-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pass-chip.pass { background: rgba(52,211,153,0.15); color: #34d399; }
+    .pass-chip.fail { background: rgba(248,113,113,0.15); color: #f87171; }
+    .pass-chip.flagged { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    .empty-table {
+      text-align: center;
+      padding: 30px;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      main { padding: 16px; }
+      header { padding: 0 16px; }
+      .asset-top { flex-direction: column; }
+      .data-table th:nth-child(n+4),
+      .data-table td:nth-child(n+4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Certify<span>.</span></div>
+  <a href="/" class="back-link">← All Assets</a>
+</header>
+
+<main>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="asset-top">
+      <div>
+        <div class="asset-name">{{ asset.name }}</div>
+        <div class="asset-badges">
+          {% set status = asset.computed_status %}
+          <span class="badge badge-status-{{ status }}">
+            {% if status == 'clear' %}✓ Clear
+            {% elif status == 'active' %}● Active
+            {% elif status == 'flagged' %}✕ Flagged
+            {% elif status == 'overdue' %}⚠ Overdue
+            {% endif %}
+          </span>
+          <span class="badge badge-reg">{{ asset.regulation }}</span>
+          {% if asset.type_info.category == 'Lifting Accessories' %}
+          <span class="badge badge-type-acc">{{ asset.type_info.label }}</span>
+          {% elif asset.type_info.category == 'Lifting Equipment' %}
+          <span class="badge badge-type-lift">{{ asset.type_info.label }}</span>
+          {% else %}
+          <span class="badge badge-type-work">{{ asset.type_info.label }}</span>
+          {% endif %}
+        </div>
+        <div class="asset-meta">
+          <span><strong>Serial:</strong> {{ asset.serial or '—' }}</span>
+          <span><strong>Manufacturer:</strong> {{ asset.manufacturer or '—' }}</span>
+          <span><strong>Year:</strong> {{ asset.year or '—' }}</span>
+          <span><strong>Site:</strong> {{ asset.site or '—' }}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
+        <a href="/check/{{ asset.id }}" class="btn-check-now">📋 Run Check</a>
+        <form method="POST" action="/asset/{{ asset.id }}/delete" onsubmit="return confirm('Delete this asset? This cannot be undone.')">
+          <button type="submit" class="btn-delete">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="inspection-info">
+      <div>
+        <div class="due-label">Next {{ asset.regulation }} Thorough Examination</div>
+        <div class="due-value
+          {% if asset.days_until_inspection is not none and asset.days_until_inspection < 0 %} due-overdue
+          {% elif asset.days_until_inspection is not none and asset.days_until_inspection <= 30 %} due-soon
+          {% else %} due-ok{% endif %}">
+          {% if asset.next_inspection_due %}
+            {{ asset.next_inspection_due }}
+            {% if asset.days_until_inspection is not none %}
+              &nbsp;·&nbsp;
+              {% if asset.days_until_inspection < 0 %}
+                {{ (asset.days_until_inspection * -1) }} days overdue
+              {% elif asset.days_until_inspection == 0 %}
+                Due today
+              {% else %}
+                {{ asset.days_until_inspection }} days remaining
+              {% endif %}
+            {% endif %}
+          {% else %}
+            Not set
+          {% endif %}
+        </div>
+      </div>
+      <div style="font-size:13px;color:#475569;">
+        Interval: every {{ asset.inspection_interval_months }} months
+      </div>
+    </div>
+  </div>
+
+  <!-- Active session -->
+  {% if active_session %}
+  <div class="active-card">
+    <div class="active-info">
+      <div class="label">Currently In Use</div>
+      <div class="name">{{ active_session.operator_name }}</div>
+      <div class="since">Session started {{ active_session.start_time[:16].replace('T', ' at ') }}</div>
+    </div>
+    <form method="POST" action="/session/{{ active_session.id }}/end">
+      <button type="submit" class="btn-end">End Session</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Log Inspection form -->
+  <div class="section">
+    <div class="section-head">
+      <h3>Log Thorough Examination</h3>
+    </div>
+    <div class="section-body">
+      <form method="POST" action="/asset/{{ asset.id }}/inspection">
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Examiner Name & Qualification</label>
+            <input type="text" name="examiner" placeholder="e.g. J. Roberts (LEEA)" required>
+          </div>
+          <div class="field-group">
+            <label>Certificate Reference</label>
+            <input type="text" name="cert_ref" placeholder="e.g. CERT-2026-001">
+          </div>
+          <div class="field-group">
+            <label>Examination Date</label>
+            <input type="date" name="examination_date" id="examDate" required onchange="suggestNextDue()">
+          </div>
+          <div class="field-group">
+            <label>Next Examination Due</label>
+            <input type="date" name="next_due" id="nextDue" required>
+          </div>
+        </div>
+        <div class="form-grid full" style="margin-bottom:14px;">
+          <div class="field-group">
+            <label>Result</label>
+            <div class="radio-row">
+              <label><input type="radio" name="passed" value="true" checked> ✅ Passed — satisfactory</label>
+              <label><input type="radio" name="passed" value="false"> ❌ Failed — equipment unfit</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid full" style="margin-bottom:16px;">
+          <div class="field-group">
+            <label>Notes</label>
+            <textarea name="notes" placeholder="Any observations, defects noted, or recommendations..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit-form">Log Examination</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sessions history -->
+  <div class="section">
+    <div class="section-head">
+      <h3>Session History</h3>
+      <span style="font-size:12px;color:#475569;">{{ sessions|length }} total</span>
+    </div>
+    {% if sessions %}
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Operator</th>
+            <th>Started</th>
+            <th>Ended</th>
+            <th>Duration</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td><strong>{{ s.operator_name }}</strong></td>
+            <td>{{ s.start_time[:16].replace('T', ' ') }}</td>
+            <td>
+              {% if s.end_time %}{{ s.end_time[:16].replace('T', ' ') }}
+              {% else %}<span style="color:#38bdf8;">● Active</span>{% endif %}
+            </td>
+            <td>
+              {% if s.end_time %}
+                {% set diff = ((s.end_time[:16]|replace('T',' ')) ~ ':00') %}
+                —
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if s.status == 'active' %}
+                <span class="pass-chip pass">Active</span>
+              {% elif s.status == 'completed' %}
+                <span class="pass-chip pass">Passed</span>
+              {% elif s.status == 'flagged' %}
+                <span class="pass-chip fail">Flagged</span>
+                {% if s.flagged_items %}
+                <div style="font-size:11px;color:#f87171;margin-top:3px;">{{ s.flagged_items[0] }}</div>
+                {% endif %}
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-table">No sessions recorded yet.</div>
+    {% endif %}
+  </div>
+
+  <!-- Inspections history -->
+  <div class="section">
+    <div class="section-head">
+      <h3>Thorough Examination History</h3>
+      <span style="font-size:12px;color:#475569;">{{ inspections|length }} records</span>
+    </div>
+    {% if inspections %}
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Examiner</th>
+            <th>Date</th>
+            <th>Cert Ref</th>
+            <th>Next Due</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in inspections %}
+          <tr>
+            <td><strong>{{ i.examiner }}</strong></td>
+            <td>{{ i.examination_date }}</td>
+            <td>{{ i.cert_ref or '—' }}</td>
+            <td>{{ i.next_due or '—' }}</td>
+            <td>
+              {% if i.passed %}
+                <span class="pass-chip pass">Passed</span>
+              {% else %}
+                <span class="pass-chip fail">Failed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% if i.notes %}
+          <tr>
+            <td colspan="5" style="color:#64748b;font-size:12px;padding-top:4px;padding-bottom:12px;">
+              📝 {{ i.notes }}
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-table">No thorough examinations recorded yet.</div>
+    {% endif %}
+  </div>
+
+</main>
+
+<script>
+  const intervalMonths = {{ asset.inspection_interval_months }};
+
+  // Set default exam date to today
+  document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
+  suggestNextDue();
+
+  function suggestNextDue() {
+    const examDate = document.getElementById('examDate').value;
+    if (!examDate) return;
+    const d = new Date(examDate);
+    d.setMonth(d.getMonth() + intervalMonths);
+    document.getElementById('nextDue').value = d.toISOString().slice(0, 10);
+  }
+</script>
+
+</body>
+</html>

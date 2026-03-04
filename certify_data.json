@@ -1,0 +1,213 @@
+{
+  "assets": [
+    {
+      "id": "asset-001",
+      "name": "Red Web Sling 2T",
+      "type": "web_sling",
+      "serial": "WS-001",
+      "manufacturer": "Certex",
+      "year": "2023",
+      "site": "Canary Wharf Phase 2",
+      "status": "clear",
+      "last_check": "2026-03-04T08:15:00",
+      "last_check_operator": "T. Brown",
+      "next_inspection_due": "2026-09-01",
+      "inspection_interval_months": 6,
+      "regulation": "LOLER",
+      "created_at": "2026-01-10T09:00:00"
+    },
+    {
+      "id": "asset-002",
+      "name": "Genie GS2632 MEWP",
+      "type": "mewp",
+      "serial": "GS-4421",
+      "manufacturer": "Genie",
+      "year": "2022",
+      "site": "Canary Wharf Phase 2",
+      "status": "active",
+      "last_check": "2026-03-04T07:45:00",
+      "last_check_operator": "J. Smith",
+      "next_inspection_due": "2026-05-15",
+      "inspection_interval_months": 6,
+      "regulation": "LOLER",
+      "created_at": "2026-01-10T09:00:00"
+    },
+    {
+      "id": "asset-003",
+      "name": "Aggreko 100kVA Generator",
+      "type": "generator",
+      "serial": "AG-7832",
+      "manufacturer": "Aggreko",
+      "year": "2021",
+      "site": "Canary Wharf Phase 2",
+      "status": "clear",
+      "last_check": "2026-03-04T06:30:00",
+      "last_check_operator": "M. Jones",
+      "next_inspection_due": "2026-12-01",
+      "inspection_interval_months": 12,
+      "regulation": "PUWER",
+      "created_at": "2026-01-10T09:00:00"
+    },
+    {
+      "id": "asset-004",
+      "name": "Grade 80 Chain Sling 3.15T",
+      "type": "chain_sling",
+      "serial": "CS-002",
+      "manufacturer": "Pewag",
+      "year": "2022",
+      "site": "Canary Wharf Phase 2",
+      "status": "flagged",
+      "last_check": "2026-03-04T09:20:00",
+      "last_check_operator": "D. Wilson",
+      "next_inspection_due": "2026-06-30",
+      "inspection_interval_months": 6,
+      "regulation": "LOLER",
+      "flagged_items": ["Check each link for cracks or deformation"],
+      "created_at": "2026-01-10T09:00:00"
+    },
+    {
+      "id": "asset-005",
+      "name": "8T Kobelco Excavator",
+      "type": "excavator",
+      "serial": "SK-4812",
+      "manufacturer": "Kobelco",
+      "year": "2020",
+      "site": "Canary Wharf Phase 2",
+      "status": "clear",
+      "last_check": "2026-03-04T07:00:00",
+      "last_check_operator": "R. Davies",
+      "next_inspection_due": "2026-11-20",
+      "inspection_interval_months": 12,
+      "regulation": "PUWER",
+      "created_at": "2026-01-10T09:00:00"
+    },
+    {
+      "id": "asset-006",
+      "name": "Ampd 200 BESS",
+      "type": "bess",
+      "serial": "AMPD-200-003",
+      "manufacturer": "Ampd Energy",
+      "year": "2024",
+      "site": "Canary Wharf Phase 2",
+      "status": "overdue",
+      "last_check": null,
+      "last_check_operator": null,
+      "next_inspection_due": "2026-01-15",
+      "inspection_interval_months": 12,
+      "regulation": "PUWER",
+      "created_at": "2025-07-01T09:00:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "sess-001",
+      "asset_id": "asset-002",
+      "operator_name": "J. Smith",
+      "start_time": "2026-03-04T07:45:00",
+      "end_time": null,
+      "pre_check_results": [
+        {"item": "Check platform guardrails are secure", "passed": true},
+        {"item": "Check emergency lowering system works", "passed": true},
+        {"item": "Check controls are functional and labelled", "passed": true},
+        {"item": "Check outriggers/stabilisers deploy and lock correctly", "passed": true},
+        {"item": "Check tyres and wheels condition", "passed": true},
+        {"item": "Check hydraulic hoses for leaks or damage", "passed": true},
+        {"item": "Check SWL plate is present and legible", "passed": true},
+        {"item": "Check emergency stop function", "passed": true},
+        {"item": "Check battery or fuel level is adequate", "passed": true},
+        {"item": "Visual check for structural damage to boom and platform", "passed": true}
+      ],
+      "flagged_items": [],
+      "status": "active"
+    },
+    {
+      "id": "sess-002",
+      "asset_id": "asset-001",
+      "operator_name": "T. Brown",
+      "start_time": "2026-03-04T08:15:00",
+      "end_time": "2026-03-04T11:30:00",
+      "pre_check_results": [
+        {"item": "Check for cuts, tears or fraying", "passed": true},
+        {"item": "Check for chemical damage or discolouration", "passed": true},
+        {"item": "Check ID tag is legible and WLL is marked", "passed": true},
+        {"item": "Check stitching is intact throughout", "passed": true},
+        {"item": "Check thimbles and end fittings for wear", "passed": true},
+        {"item": "No knots or twists in sling", "passed": true}
+      ],
+      "flagged_items": [],
+      "status": "completed"
+    },
+    {
+      "id": "sess-003",
+      "asset_id": "asset-004",
+      "operator_name": "D. Wilson",
+      "start_time": "2026-03-04T09:20:00",
+      "end_time": "2026-03-04T09:22:00",
+      "pre_check_results": [
+        {"item": "Check each link for cracks or deformation", "passed": false},
+        {"item": "Check hooks for deformation and wear", "passed": true},
+        {"item": "Check safety latches operate correctly", "passed": true},
+        {"item": "Check ID tag or plate is legible", "passed": true},
+        {"item": "No bent or stretched links present", "passed": true}
+      ],
+      "flagged_items": ["Check each link for cracks or deformation"],
+      "status": "flagged"
+    },
+    {
+      "id": "sess-004",
+      "asset_id": "asset-003",
+      "operator_name": "M. Jones",
+      "start_time": "2026-03-04T06:30:00",
+      "end_time": "2026-03-04T10:00:00",
+      "pre_check_results": [
+        {"item": "Check fuel level and inspect for leaks", "passed": true},
+        {"item": "Check engine oil level", "passed": true},
+        {"item": "Check coolant level", "passed": true},
+        {"item": "Check air filter condition", "passed": true},
+        {"item": "Check all cables and plugs for damage", "passed": true},
+        {"item": "Check earthing point is secure", "passed": true},
+        {"item": "Check exhaust for blockage or damage", "passed": true},
+        {"item": "Run test — check output voltage and frequency", "passed": true},
+        {"item": "Check emergency stop functions correctly", "passed": true}
+      ],
+      "flagged_items": [],
+      "status": "completed"
+    }
+  ],
+  "inspections": [
+    {
+      "id": "insp-001",
+      "asset_id": "asset-001",
+      "examiner": "P. Roberts (LEEA)",
+      "examination_date": "2026-03-01",
+      "next_due": "2026-09-01",
+      "cert_ref": "CERT-2026-0041",
+      "notes": "Thorough examination carried out. All items satisfactory.",
+      "passed": true,
+      "type": "LOLER"
+    },
+    {
+      "id": "insp-002",
+      "asset_id": "asset-002",
+      "examiner": "P. Roberts (LEEA)",
+      "examination_date": "2025-11-15",
+      "next_due": "2026-05-15",
+      "cert_ref": "CERT-2025-0189",
+      "notes": "Full LOLER examination. Minor wear noted on outrigger pads — monitor.",
+      "passed": true,
+      "type": "LOLER"
+    },
+    {
+      "id": "insp-003",
+      "asset_id": "asset-003",
+      "examiner": "Site Engineer — C. Thompson",
+      "examination_date": "2025-12-01",
+      "next_due": "2026-12-01",
+      "cert_ref": "PUWER-2025-0034",
+      "notes": "Annual inspection completed. Air filter replaced.",
+      "passed": true,
+      "type": "PUWER"
+    }
+  ],
+  "check_templates": []
+}

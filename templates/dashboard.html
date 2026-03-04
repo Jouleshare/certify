@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certify — Plant Inspection Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: #38bdf8; }
+    .logo-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-left: 8px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .btn-add {
+      background: #38bdf8;
+      color: #0f172a;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-add:hover { background: #7dd3fc; }
+
+    /* Main */
+    main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+    .stat-card.active .stat-value { color: #38bdf8; }
+    .stat-card.flagged .stat-value { color: #f87171; }
+    .stat-card.due .stat-value { color: #fbbf24; }
+
+    /* Section header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Asset grid */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .asset-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .asset-card:hover {
+      border-color: rgba(56,189,248,0.35);
+      transform: translateY(-1px);
+    }
+    .asset-card.status-flagged { border-left: 3px solid #f87171; }
+    .asset-card.status-overdue { border-left: 3px solid #fbbf24; }
+    .asset-card.status-active { border-left: 3px solid #38bdf8; }
+    .asset-card.status-clear { border-left: 3px solid #34d399; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .asset-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .asset-serial {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-clear { background: rgba(52,211,153,0.15); color: #34d399; }
+    .badge-active { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .badge-flagged { background: rgba(248,113,113,0.15); color: #f87171; }
+    .badge-overdue { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .cat-lifting-acc { background: rgba(251,146,60,0.15); color: #fb923c; }
+    .cat-lifting-eq { background: rgba(99,102,241,0.15); color: #818cf8; }
+    .cat-work-eq { background: rgba(52,211,153,0.15); color: #34d399; }
+
+    .reg-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.07);
+      color: #94a3b8;
+      letter-spacing: 0.3px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 12px;
+    }
+    .last-check {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .last-check strong { color: #94a3b8; }
+    .inspection-due {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .due-ok { color: #64748b; }
+    .due-soon { color: #fbbf24; }
+    .due-overdue { color: #f87171; }
+
+    .operator-line {
+      font-size: 12px;
+      color: #38bdf8;
+    }
+    .flagged-line {
+      font-size: 12px;
+      color: #f87171;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #475569;
+    }
+    .empty-state h3 { font-size: 18px; margin-bottom: 8px; color: #64748b; }
+    .empty-state p { font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      main { padding: 16px; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .asset-grid { grid-template-columns: 1fr; }
+      header { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;">
+    <div class="logo">Certify<span>.</span></div>
+    <span class="logo-sub">Plant Inspection</span>
+  </div>
+  <div class="header-right">
+    <a href="/asset/new" class="btn-add">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      Add Asset
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Assets</div>
+      <div class="stat-value">{{ total }}</div>
+    </div>
+    <div class="stat-card active">
+      <div class="stat-label">Active Now</div>
+      <div class="stat-value">{{ active_count }}</div>
+    </div>
+    <div class="stat-card flagged">
+      <div class="stat-label">Flagged</div>
+      <div class="stat-value">{{ flagged_count }}</div>
+    </div>
+    <div class="stat-card due">
+      <div class="stat-label">Due Within 30 Days</div>
+      <div class="stat-value">{{ due_count }}</div>
+    </div>
+  </div>
+
+  <!-- Asset Grid -->
+  <div class="section-header">
+    <span class="section-title">All Assets</span>
+    <span style="font-size:12px;color:#475569;">{{ total }} registered</span>
+  </div>
+
+  {% if assets %}
+  <div class="asset-grid">
+    {% for asset in assets %}
+    {% set status = asset.computed_status %}
+    {% set type_info = asset.type_info %}
+    {% set days = asset.days_until_inspection %}
+    <a href="/asset/{{ asset.id }}" class="asset-card status-{{ status }}">
+
+      <div class="card-top">
+        <div>
+          <div class="asset-name">{{ asset.name }}</div>
+          <div class="asset-serial">{{ asset.serial }}</div>
+        </div>
+        <span class="status-badge badge-{{ status }}">
+          {% if status == 'clear' %}✓ Clear
+          {% elif status == 'active' %}● Active
+          {% elif status == 'flagged' %}✕ Flagged
+          {% elif status == 'overdue' %}⚠ Overdue
+          {% endif %}
+        </span>
+      </div>
+
+      {% if status == 'active' and asset.active_operator %}
+      <div class="operator-line">In use — {{ asset.active_operator }}</div>
+      {% endif %}
+
+      {% if status == 'flagged' and asset.get('flagged_items') %}
+      <div class="flagged-line">⚠ {{ asset.flagged_items[0] }}</div>
+      {% endif %}
+
+      <div class="card-meta">
+        {% if type_info.category == 'Lifting Accessories' %}
+        <span class="type-badge cat-lifting-acc">{{ type_info.label }}</span>
+        {% elif type_info.category == 'Lifting Equipment' %}
+        <span class="type-badge cat-lifting-eq">{{ type_info.label }}</span>
+        {% else %}
+        <span class="type-badge cat-work-eq">{{ type_info.label }}</span>
+        {% endif %}
+        <span class="reg-badge">{{ asset.regulation }}</span>
+      </div>
+
+      <div class="card-footer">
+        <div class="last-check">
+          Last check<br>
+          <strong>{{ asset.last_check_rel }}</strong>
+          {% if asset.last_check_operator %}
+          <span style="color:#475569;"> · {{ asset.last_check_operator }}</span>
+          {% endif %}
+        </div>
+        <div class="inspection-due
+          {% if days is not none and days < 0 %} due-overdue
+          {% elif days is not none and days <= 30 %} due-soon
+          {% else %} due-ok{% endif %}">
+          {% if asset.next_inspection_due %}
+            {% if days is not none and days < 0 %}
+              ⚠ Inspection overdue
+            {% elif days is not none and days <= 30 %}
+              ⚠ Due {{ asset.next_inspection_due }}<br>
+              <span style="font-size:11px;font-weight:400;">{{ days }} days</span>
+            {% else %}
+              Due {{ asset.next_inspection_due }}
+            {% endif %}
+          {% else %}
+            No exam date
+          {% endif %}
+        </div>
+      </div>
+
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <h3>No assets registered yet</h3>
+    <p>Add your first piece of plant to get started.</p>
+    <a href="/asset/new" class="btn-add" style="display:inline-flex;margin-top:20px;">+ Add Asset</a>
+  </div>
+  {% endif %}
+
+</main>
+
+</body>
+</html>
