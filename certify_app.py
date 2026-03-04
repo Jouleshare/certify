@@ -1057,8 +1057,11 @@ def check_accessory(asset_id):
 
     save_data(data)
 
-    # Fault email to hire company
-    if result == "fail":
+    # Fault email — reusable items only (chains, shackles, eyebolts)
+    # Disposable items (slings) get thrown away — no point notifying hire company
+    eq_info    = EQUIPMENT_TYPES.get(asset.get("type", ""), {})
+    disposable = eq_info.get("disposable", False)
+    if result == "fail" and not disposable:
         hc_id = asset.get("hire_company_id")
         if hc_id:
             hc = next((h for h in data["hire_companies"] if h["id"] == hc_id), None)
