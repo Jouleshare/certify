@@ -261,6 +261,7 @@
       <div class="type-heading">{{ type_label }} ({{ items|length }})</div>
       {% for acc in items %}
       <a href="/check/{{ acc.id }}" class="acc-row status-{{ acc.computed_status }}"
+         onclick="localStorage.setItem('certify_store_return', window.location.href)"
          data-name="{{ acc.name | lower }}"
          data-serial="{{ (acc.serial or '') | lower }}"
          data-status="{{ acc.computed_status }}">

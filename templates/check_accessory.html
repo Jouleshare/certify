@@ -393,6 +393,25 @@
       } else {
         document.getElementById('resultFail').style.display = 'block';
       }
+
+      // Auto-return to store if we came from one
+      const returnUrl = localStorage.getItem('certify_store_return');
+      if (returnUrl) {
+        localStorage.removeItem('certify_store_return');
+        let secs = 2;
+        const countdown = document.createElement('p');
+        countdown.style.cssText = 'font-size:13px;color:#475569;text-align:center;margin-top:16px;';
+        countdown.textContent = `Returning to store in ${secs}s…`;
+        (data.status === 'clear'
+          ? document.getElementById('resultPass')
+          : document.getElementById('resultFail')
+        ).appendChild(countdown);
+        const t = setInterval(() => {
+          secs--;
+          if (secs <= 0) { clearInterval(t); window.location.href = returnUrl; }
+          else countdown.textContent = `Returning to store in ${secs}s…`;
+        }, 1000);
+      }
     } catch(e) {
       btn.disabled = false;
       btn.textContent = selectedResult === 'pass' ? 'Mark as Clear ✓' : 'Report Fault ✕';
