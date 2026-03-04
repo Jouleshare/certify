@@ -130,9 +130,9 @@
       "regulation": "PUWER",
       "created_at": "2025-07-01T09:00:00",
       "hire_company_id": "hc-003",
-      "removed_by": "T. Carter",
+      "removed_by": "",
       "removed_date": "2026-03-04",
-      "removal_notes": "Test removal",
+      "removal_notes": "",
       "removal_reason": "off_hired"
     }
   ],

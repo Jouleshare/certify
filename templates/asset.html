@@ -577,12 +577,7 @@
               {% if s.end_time %}{{ s.end_time[:16].replace('T', ' ') }}
               {% else %}<span style="color:#38bdf8;">● Active</span>{% endif %}
             </td>
-            <td>
-              {% if s.end_time %}
-                {% set diff = ((s.end_time[:16]|replace('T',' ')) ~ ':00') %}
-                —
-              {% else %}—{% endif %}
-            </td>
+            <td>—</td>
             <td>
               {% if s.status == 'active' %}
                 <span class="pass-chip pass">Active</span>
@@ -596,6 +591,30 @@
               {% endif %}
             </td>
           </tr>
+          {% if s.operator_notes or s.photos or s.signature %}
+          <tr>
+            <td colspan="5" style="padding-top:4px;padding-bottom:14px;">
+              {% if s.operator_notes %}
+              <div style="font-size:12px;color:#64748b;margin-bottom:8px;">💬 {{ s.operator_notes }}</div>
+              {% endif %}
+              {% if s.photos %}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                {% for photo in s.photos %}
+                <a href="/static/uploads/{{ photo }}" target="_blank">
+                  <img src="/static/uploads/{{ photo }}" style="height:60px;width:60px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.1);">
+                </a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if s.signature %}
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:#475569;">✍ Signed:</span>
+                <img src="/static/uploads/{{ s.signature }}" style="height:40px;border-radius:4px;background:#fff;padding:2px 6px;">
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endif %}
           {% endfor %}
         </tbody>
       </table>

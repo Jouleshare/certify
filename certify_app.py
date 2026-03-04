@@ -1,10 +1,11 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 from datetime import datetime, date, timedelta
-import json, os, uuid, smtplib
+import json, os, uuid, smtplib, base64
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024  # 20MB max upload
 
 WORKSPACE  = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE  = os.path.join(WORKSPACE, 'certify_data.json')
@@ -631,6 +632,28 @@ def check_start(asset_id):
             flagged.append(item)
         results.append({"item": item, "passed": passed})
 
+    # Handle photo uploads
+    upload_dir = os.path.join(WORKSPACE, "static", "uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    photo_paths = []
+    for f in request.files.getlist("photos"):
+        if f and f.filename:
+            ext = os.path.splitext(f.filename)[1].lower() or ".jpg"
+            fname = f"{new_id()}{ext}"
+            f.save(os.path.join(upload_dir, fname))
+            photo_paths.append(fname)
+
+    # Handle signature (base64 PNG from canvas)
+    signature_data = request.form.get("signature_data", "")
+    signature_file = None
+    if signature_data and signature_data.startswith("data:image/png;base64,"):
+        sig_bytes = base64.b64decode(signature_data.split(",", 1)[1])
+        signature_file = f"sig_{new_id()}.png"
+        with open(os.path.join(upload_dir, signature_file), "wb") as sf:
+            sf.write(sig_bytes)
+
+    operator_notes = request.form.get("operator_notes", "").strip()
+
     session_id = new_id()
     session = {
         "id": session_id,
@@ -640,6 +663,9 @@ def check_start(asset_id):
         "end_time": None,
         "pre_check_results": results,
         "flagged_items": flagged,
+        "operator_notes": operator_notes,
+        "photos": photo_paths,
+        "signature": signature_file,
         "status": "active" if all_passed else "flagged"
     }
     data["sessions"].append(session)

@@ -8,7 +8,7 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 105-706-937
-127.0.0.1 - - [04/Mar/2026 13:55:45] "[32mPOST /asset/asset-006/remove-from-site HTTP/1.1[0m" 302 -
-127.0.0.1 - - [04/Mar/2026 13:55:45] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [04/Mar/2026 13:55:45] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [04/Mar/2026 13:55:45] "GET /asset/asset-006 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 14:05:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 14:05:54] "GET /check/asset-001 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Mar/2026 14:05:54] "GET /asset/asset-001 HTTP/1.1" 200 -
+192.168.40.83 - - [04/Mar/2026 14:05:55] "GET /asset/asset-001 HTTP/1.1" 200 -

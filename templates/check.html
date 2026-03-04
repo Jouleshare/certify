@@ -225,6 +225,128 @@
     }
     .field-input::placeholder { color: #475569; }
 
+    /* Comments */
+    .comments-section {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .comments-section textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      color: #f1f5f9;
+      font-family: inherit;
+      resize: none;
+      min-height: 80px;
+    }
+    .comments-section textarea:focus { outline: none; border-color: #38bdf8; }
+    .comments-section textarea::placeholder { color: #475569; }
+
+    /* Photos */
+    .photos-section {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .photo-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      border: 2px dashed rgba(56,189,248,0.3);
+      border-radius: 10px;
+      color: #38bdf8;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .photo-trigger:hover { border-color: #38bdf8; background: rgba(56,189,248,0.05); }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .photo-thumb {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      object-fit: cover;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .photo-thumb-wrap { position: relative; }
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      background: rgba(0,0,0,0.7);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Signature */
+    .sig-section {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sig-canvas-wrap {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+    #sigCanvas {
+      display: block;
+      width: 100%;
+      cursor: crosshair;
+    }
+    .sig-placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .sig-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .btn-clear-sig {
+      font-size: 12px;
+      color: #64748b;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .btn-clear-sig:hover { color: #f87171; }
+
     /* Submit button */
     .btn-submit {
       width: 100%;
@@ -337,6 +459,34 @@
     {% endfor %}
   </div>
 
+  <!-- Comments -->
+  <div class="comments-section" id="commentsSection">
+    <div class="field-label" style="margin-bottom:10px;">Comments / Observations (Optional)</div>
+    <textarea id="operatorNotes" placeholder="Any notes about the equipment condition, unusual sounds, defects observed…"></textarea>
+  </div>
+
+  <!-- Photos -->
+  <div class="photos-section" id="photosSection">
+    <div class="field-label" style="margin-bottom:12px;">Photos (Optional)</div>
+    <label class="photo-trigger" for="photoInput">
+      📷 Add Photo
+    </label>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="handlePhotos(this)">
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+
+  <!-- Signature -->
+  <div class="sig-section" id="sigSection">
+    <div class="field-label" style="margin-bottom:12px;">Operator Signature (Required)</div>
+    <div class="sig-canvas-wrap">
+      <canvas id="sigCanvas" height="160"></canvas>
+      <div class="sig-placeholder" id="sigPlaceholder">Sign here with your finger</div>
+    </div>
+    <div class="sig-actions">
+      <button class="btn-clear-sig" type="button" onclick="clearSig()">✕ Clear signature</button>
+    </div>
+  </div>
+
   <!-- Operator -->
   <div class="operator-section" id="operatorSection">
     <div class="field-label">Your Name (Required)</div>
@@ -347,7 +497,7 @@
   <button class="btn-submit btn-start" id="submitBtn" disabled onclick="submitCheck()">
     Start Session
   </button>
-  <div class="hint-text" id="hintText">Pass all checks and enter your name to start</div>
+  <div class="hint-text" id="hintText">Pass all checks, sign, and enter your name to start</div>
 
   {% endif %}
 
@@ -357,28 +507,81 @@
   const checklist = {{ checklist | tojson }};
   const assetId = "{{ asset.id }}";
   const checks = new Array(checklist.length).fill(null);
+  let photoFiles = [];
 
+  // ── Checklist ──────────────────────────────────────────────────────────────
   function setCheck(index, passed) {
     checks[index] = passed;
     const row = document.getElementById('row-' + index);
-    const passBtn = row.querySelector('.btn-pass');
-    const failBtn = row.querySelector('.btn-fail');
-
-    passBtn.classList.remove('selected');
-    failBtn.classList.remove('selected');
-    row.classList.remove('passed', 'failed');
-
-    if (passed) {
-      passBtn.classList.add('selected');
-      row.classList.add('passed');
-    } else {
-      failBtn.classList.add('selected');
-      row.classList.add('failed');
-    }
-
+    row.querySelector('.btn-pass').classList.toggle('selected', passed);
+    row.querySelector('.btn-fail').classList.toggle('selected', !passed);
+    row.classList.toggle('passed', passed);
+    row.classList.toggle('failed', !passed);
     updateButton();
   }
 
+  // ── Signature ─────────────────────────────────────────────────────────────
+  const canvas = document.getElementById('sigCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let hasSig = false;
+
+  function resizeCanvas() {
+    const w = canvas.offsetWidth;
+    canvas.width = w;
+    canvas.height = 160;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+  resizeCanvas();
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - rect.left) * (canvas.width / rect.width),
+             y: (src.clientY - rect.top) * (canvas.height / rect.height) };
+  }
+
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sigPlaceholder').style.display = 'none'; updateButton(); });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sigPlaceholder').style.display = 'none'; updateButton(); }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  function clearSig() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasSig = false;
+    document.getElementById('sigPlaceholder').style.display = '';
+    updateButton();
+  }
+
+  // ── Photos ────────────────────────────────────────────────────────────────
+  function handlePhotos(input) {
+    Array.from(input.files).forEach(file => {
+      photoFiles.push(file);
+      const reader = new FileReader();
+      reader.onload = e => {
+        const grid = document.getElementById('photoGrid');
+        const wrap = document.createElement('div');
+        wrap.className = 'photo-thumb-wrap';
+        const idx = photoFiles.length - 1;
+        wrap.innerHTML = `<img src="${e.target.result}" class="photo-thumb"><button class="photo-remove" type="button" onclick="removePhoto(${idx}, this)">✕</button>`;
+        grid.appendChild(wrap);
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+  }
+
+  function removePhoto(idx, btn) {
+    photoFiles[idx] = null;
+    btn.parentElement.remove();
+  }
+
+  // ── Button state ──────────────────────────────────────────────────────────
   function updateButton() {
     const name = document.getElementById('operatorName').value.trim();
     const passCount = checks.filter(c => c === true).length;
@@ -391,12 +594,12 @@
     const btn = document.getElementById('submitBtn');
     const hint = document.getElementById('hintText');
 
-    if (failCount > 0 && allAnswered) {
+    if (failCount > 0 && allAnswered && name && hasSig) {
       btn.disabled = false;
       btn.className = 'btn-submit btn-fault';
       btn.textContent = 'Report Fault';
       hint.textContent = failCount + ' item(s) failed — submitting will flag this equipment';
-    } else if (allPassed && name.length > 0) {
+    } else if (allPassed && name && hasSig) {
       btn.disabled = false;
       btn.className = 'btn-submit btn-start';
       btn.textContent = 'Start Session';
@@ -404,48 +607,51 @@
     } else {
       btn.disabled = true;
       btn.className = 'btn-submit btn-start';
-      btn.textContent = 'Start Session';
-      if (!allAnswered) {
-        hint.textContent = 'Complete all checks to continue';
-      } else if (!name) {
-        hint.textContent = 'Enter your name to start';
-      }
+      btn.textContent = failCount > 0 ? 'Report Fault' : 'Start Session';
+      if (!allAnswered) hint.textContent = 'Complete all checks to continue';
+      else if (!hasSig) hint.textContent = 'Sign below to continue';
+      else if (!name) hint.textContent = 'Enter your name to continue';
     }
   }
 
+  // ── Submit ────────────────────────────────────────────────────────────────
   function submitCheck() {
     const name = document.getElementById('operatorName').value.trim();
+    const notes = document.getElementById('operatorNotes').value.trim();
     const formData = new FormData();
+
     formData.append('operator_name', name);
-    checks.forEach((passed, i) => {
-      formData.append('check_' + i, passed ? 'pass' : 'fail');
-    });
+    formData.append('operator_notes', notes);
+    formData.append('signature_data', canvas.toDataURL('image/png'));
 
-    fetch('/check/' + assetId + '/start', {
-      method: 'POST',
-      body: formData
-    })
-    .then(r => r.json())
-    .then(data => {
-      document.getElementById('checklistSection').style.display = 'none';
-      document.getElementById('operatorSection').style.display = 'none';
-      document.getElementById('submitBtn').style.display = 'none';
-      document.getElementById('hintText').style.display = 'none';
+    checks.forEach((passed, i) => formData.append('check_' + i, passed ? 'pass' : 'fail'));
+    photoFiles.filter(Boolean).forEach(f => formData.append('photos', f));
 
-      if (data.status === 'active') {
-        document.getElementById('resultSuccess').style.display = 'block';
-      } else {
-        const faultEl = document.getElementById('resultFault');
-        faultEl.style.display = 'block';
-        if (data.flagged_items && data.flagged_items.length > 0) {
-          document.getElementById('faultDetails').textContent =
-            'Failed: ' + data.flagged_items.join(', ') + '. Equipment has been flagged.';
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    fetch('/check/' + assetId + '/start', { method: 'POST', body: formData })
+      .then(r => r.json())
+      .then(data => {
+        ['checklistSection','commentsSection','photosSection','sigSection','operatorSection','submitBtn','hintText']
+          .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+
+        if (data.status === 'active') {
+          document.getElementById('resultSuccess').style.display = 'block';
+        } else {
+          document.getElementById('resultFault').style.display = 'block';
+          if (data.flagged_items && data.flagged_items.length > 0) {
+            document.getElementById('faultDetails').textContent =
+              'Failed: ' + data.flagged_items.join(', ') + '. Equipment has been flagged.';
+          }
         }
-      }
-    })
-    .catch(err => {
-      alert('Error submitting check. Please try again.');
-    });
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.textContent = 'Start Session';
+        alert('Error submitting. Please try again.');
+      });
   }
 </script>
 
