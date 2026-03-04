@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_file
 from datetime import datetime, date, timedelta
 from urllib.parse import quote, unquote
-import json, os, uuid, smtplib, base64, io, zipfile, re
+import json, os, uuid, smtplib, base64, io, zipfile, re, threading
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 from email.mime.multipart import MIMEMultipart
@@ -61,13 +61,19 @@ def send_fault_email(to_email, contact_name, asset, flagged_items, operator, sit
         msg["To"] = to_email
         msg.attach(MIMEText(html, "html"))
 
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=6) as server:
             server.login(SMTP_USER, SMTP_PASS)
             server.send_message(msg)
         return True
     except Exception as e:
         print(f"Email error: {e}")
         return False
+
+
+def send_fault_email_async(*args, **kwargs):
+    """Fire fault email in a daemon thread — response never waits for SMTP."""
+    t = threading.Thread(target=send_fault_email, args=args, kwargs=kwargs, daemon=True)
+    t.start()
 
 # ── Equipment Type Library ────────────────────────────────────────────────────
 EQUIPMENT_TYPES = {
@@ -951,7 +957,7 @@ def check_start(asset_id):
         if hc_id:
             hc = next((h for h in data["hire_companies"] if h["id"] == hc_id), None)
             if hc and hc.get("maintenance_email"):
-                send_fault_email(
+                send_fault_email_async(
                     to_email=hc["maintenance_email"],
                     contact_name=hc.get("maintenance_contact", "Team"),
                     asset=asset,
@@ -1057,7 +1063,7 @@ def check_accessory(asset_id):
         if hc_id:
             hc = next((h for h in data["hire_companies"] if h["id"] == hc_id), None)
             if hc and hc.get("maintenance_email"):
-                send_fault_email(
+                send_fault_email_async(
                     to_email=hc["maintenance_email"],
                     contact_name=hc.get("maintenance_contact", "Team"),
                     asset=asset,
@@ -1522,11 +1528,16 @@ def request_stock(site_slug):
         msg["From"]    = f"Certify. <{SMTP_USER}>"
         msg["To"]      = notify_email
         msg.attach(MIMEText(html, "html"))
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-            server.login(SMTP_USER, SMTP_PASS)
-            server.send_message(msg)
+        def _send(m):
+            try:
+                with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=6) as server:
+                    server.login(SMTP_USER, SMTP_PASS)
+                    server.send_message(m)
+            except Exception as ex:
+                print(f"Stock email error: {ex}")
+        threading.Thread(target=_send, args=(msg,), daemon=True).start()
     except Exception as e:
-        print(f"Stock request email error: {e}")
+        print(f"Stock request email build error: {e}")
 
     return jsonify({"success": True, "request_id": stock_request["id"]})
 
