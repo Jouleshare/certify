@@ -338,6 +338,11 @@
           {% if asset.last_check_operator %}
           <span style="color:#475569;"> · {{ asset.last_check_operator }}</span>
           {% endif %}
+          {% if asset.runtime.total_hours > 0 %}
+          <div style="margin-top:4px;font-size:11px;color:#475569;">
+            ⏱ {{ asset.runtime.month_hours }}h this month · {{ asset.runtime.total_hours }}h total
+          </div>
+          {% endif %}
         </div>
         <div class="inspection-due
           {% if days is not none and days < 0 %} due-overdue

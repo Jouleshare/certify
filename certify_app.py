@@ -226,24 +226,6 @@ EQUIPMENT_TYPES = {
             "Check SWL marking is clear and legible"
         ]
     },
-    # PUWER 12-month — Work Equipment
-    "generator": {
-        "label": "Generator",
-        "regulation": "PUWER",
-        "inspection_interval_months": 12,
-        "category": "Work Equipment",
-        "checklist": [
-            "Check fuel level and inspect for leaks",
-            "Check engine oil level",
-            "Check coolant level",
-            "Check air filter condition",
-            "Check all cables and plugs for damage",
-            "Check earthing point is secure",
-            "Check exhaust for blockage or damage",
-            "Run test — check output voltage and frequency",
-            "Check emergency stop functions correctly"
-        ]
-    },
     "compressor": {
         "label": "Air Compressor",
         "regulation": "PUWER",
@@ -367,6 +349,34 @@ def relative_time(dt_str):
     except Exception:
         return dt_str
 
+def calc_runtime(asset_id, sessions):
+    """Calculate total runtime hours for an asset from completed sessions."""
+    total_seconds = 0
+    month_seconds = 0
+    now = datetime.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    for s in sessions:
+        if s["asset_id"] != asset_id:
+            continue
+        if s["status"] not in ("completed", "active"):
+            continue
+        try:
+            start = datetime.fromisoformat(s["start_time"])
+            end = datetime.fromisoformat(s["end_time"]) if s.get("end_time") else now
+            diff = max(0, (end - start).total_seconds())
+            total_seconds += diff
+            if start >= month_start:
+                month_seconds += diff
+        except Exception:
+            continue
+
+    return {
+        "total_hours": round(total_seconds / 3600, 1),
+        "month_hours": round(month_seconds / 3600, 1),
+        "total_sessions": sum(1 for s in sessions if s["asset_id"] == asset_id and s["status"] in ("completed", "active", "flagged"))
+    }
+
 def compute_status(asset):
     """Recompute overdue status based on today's date."""
     data = load_data()
@@ -402,6 +412,7 @@ def dashboard():
         active_sess = next((s for s in sessions
                             if s["asset_id"] == a["id"] and s["status"] == "active"), None)
         a["active_operator"] = active_sess["operator_name"] if active_sess else None
+        a["runtime"] = calc_runtime(a["id"], sessions)
         enriched.append(a)
 
     # Stats
@@ -475,6 +486,7 @@ def asset_detail(asset_id):
     sessions = [s for s in data["sessions"] if s["asset_id"] == asset_id]
     sessions.sort(key=lambda s: s.get("start_time", ""), reverse=True)
     active_session = next((s for s in sessions if s["status"] == "active"), None)
+    runtime = calc_runtime(asset_id, sessions)
 
     inspections = [i for i in data["inspections"] if i["asset_id"] == asset_id]
     inspections.sort(key=lambda i: i.get("examination_date", ""), reverse=True)
@@ -484,6 +496,7 @@ def asset_detail(asset_id):
                            sessions=sessions,
                            active_session=active_session,
                            inspections=inspections,
+                           runtime=runtime,
                            equipment_types=EQUIPMENT_TYPES)
 
 @app.route("/asset/<asset_id>/delete", methods=["POST"])

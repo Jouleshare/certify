@@ -386,6 +386,25 @@
   </div>
   {% endif %}
 
+  <!-- Runtime stats -->
+  <div class="section" style="margin-bottom:20px;">
+    <div class="section-head"><h3>Runtime Analytics</h3></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;">
+      <div style="padding:20px 24px;text-align:center;border-right:1px solid rgba(255,255,255,0.06);">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin-bottom:8px;">This Month</div>
+        <div style="font-size:32px;font-weight:800;color:#38bdf8;">{{ runtime.month_hours }}<span style="font-size:14px;font-weight:400;color:#64748b;margin-left:2px;">hrs</span></div>
+      </div>
+      <div style="padding:20px 24px;text-align:center;border-right:1px solid rgba(255,255,255,0.06);">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin-bottom:8px;">Total Hours</div>
+        <div style="font-size:32px;font-weight:800;color:#f1f5f9;">{{ runtime.total_hours }}<span style="font-size:14px;font-weight:400;color:#64748b;margin-left:2px;">hrs</span></div>
+      </div>
+      <div style="padding:20px 24px;text-align:center;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin-bottom:8px;">Total Sessions</div>
+        <div style="font-size:32px;font-weight:800;color:#f1f5f9;">{{ runtime.total_sessions }}</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Log Inspection form -->
   <div class="section">
     <div class="section-head">

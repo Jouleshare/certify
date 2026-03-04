@@ -34,18 +34,18 @@
     },
     {
       "id": "asset-003",
-      "name": "Aggreko 100kVA Generator",
-      "type": "generator",
-      "serial": "AG-7832",
-      "manufacturer": "Aggreko",
+      "name": "Liebherr 280 EC-H Tower Crane",
+      "type": "tower_crane",
+      "serial": "TC-2241",
+      "manufacturer": "Liebherr",
       "year": "2021",
       "site": "Canary Wharf Phase 2",
       "status": "clear",
       "last_check": "2026-03-04T06:30:00",
       "last_check_operator": "M. Jones",
-      "next_inspection_due": "2026-12-01",
+      "next_inspection_due": "2027-01-10",
       "inspection_interval_months": 12,
-      "regulation": "PUWER",
+      "regulation": "LOLER",
       "created_at": "2026-01-10T09:00:00"
     },
     {
@@ -200,13 +200,13 @@
     {
       "id": "insp-003",
       "asset_id": "asset-003",
-      "examiner": "Site Engineer — C. Thompson",
-      "examination_date": "2025-12-01",
-      "next_due": "2026-12-01",
-      "cert_ref": "PUWER-2025-0034",
-      "notes": "Annual inspection completed. Air filter replaced.",
+      "examiner": "Liebherr Service Engineer — D. Park",
+      "examination_date": "2026-01-10",
+      "next_due": "2027-01-10",
+      "cert_ref": "LOLER-2026-0012",
+      "notes": "Annual LOLER thorough examination. All wire ropes, limit switches and load indicator checked. Satisfactory.",
       "passed": true,
-      "type": "PUWER"
+      "type": "LOLER"
     }
   ],
   "check_templates": []
