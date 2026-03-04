@@ -368,9 +368,7 @@
           style="background:rgba(56,189,248,0.1);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
           🖨 Print QR
         </a>
-        <form method="POST" action="/asset/{{ asset.id }}/delete" onsubmit="return confirm('Delete this asset permanently? This cannot be undone.')">
-          <button type="submit" class="btn-delete">Delete</button>
-        </form>
+        <!-- Delete removed — use Remove from Site to maintain audit trail -->
       </div>
     </div>
 
