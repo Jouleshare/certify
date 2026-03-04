@@ -245,17 +245,21 @@ EQUIPMENT_TYPES = {
         "inspection_interval_months": 6,
         "category": "Lifting Equipment",
         "checklist": [
-            "Check mast sections for damage or deformation",
-            "Check platform structure and guardrails are secure",
-            "Check all bolts and pins securing mast sections",
-            "Check drive pinions and rack for wear or damage",
-            "Check safety brakes and overspeed device",
-            "Check all limit switches — top, bottom and tilt",
-            "Check electrical supply connections and controls",
-            "Check emergency stop functions correctly",
-            "Check outriggers and anchoring to structure are secure",
-            "Check SWL and maximum persons sign is displayed",
-            "Check wind speed indicator is reading correctly (if fitted)"
+            "Check brake levers are on machine (2 for twin mast, 1 for single) — drive up to first tie and function test emergency brake release",
+            "Check platform and all associated equipment has not been tampered with since last operation — pay particular attention after weekends or holiday periods",
+            "Check mast sections and ties are sound and secure — pay particular attention after severe weather conditions",
+            "Check goal post tie systems are sound and secure and confirm no unauthorised alterations have been made (if applicable)",
+            "Ensure no obstacles are present within the operating pathway or likely to cause hindrance during operation",
+            "Check all handrails and guards are in position and secure — complete any adjustments or replacements before operating",
+            "Check the area below the platform is suitably fenced off",
+            "Clear the platform of all unwanted debris and materials",
+            "Ensure all instruction notices including the maximum safe working load sign are in position and legible",
+            "Check trailing power cable is undamaged, properly uncoiled and routed to the platform safely — confirm it is looped onto the handrail",
+            "Carry out directional check — with main switch on, confirm up/down direction of travel is correct",
+            "Carry out operational check — confirm platform stops promptly, level and without slipping when directional control is released",
+            "Check condition and operation of all electrical limit switches and their functions, including the levelling system if twin mast platform",
+            "Check condition of base frame buffers and the area beneath the base frame including base frame packing",
+            "Confirm equipment is installed correctly and is safe to operate"
         ]
     },
     "crane_mobile": {
