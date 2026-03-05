@@ -2200,5 +2200,13 @@ def demo_dashboard():
     )
 
 
+@app.route('/landing')
+def landing():
+    from flask import make_response
+    resp = make_response(render_template('landing.html'))
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5003, host="0.0.0.0")

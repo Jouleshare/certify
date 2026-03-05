@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certify. — Plant Compliance, Proved in Seconds</title>
+  <meta name="description" content="Digital LOLER & PUWER inspection records for construction hire companies and Tier 1 contractors. No paperwork. No excuses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --dark:    #0f172a;
+      --dark2:   #1e293b;
+      --dark3:   #0a1120;
+      --teal:    #38bdf8;
+      --teal2:   #0ea5e9;
+      --teal3:   #7dd3fc;
+      --slate:   #64748b;
+      --slate2:  #94a3b8;
+      --slate3:  #cbd5e1;
+      --white:   #ffffff;
+      --red:     #f87171;
+      --amber:   #fbbf24;
+      --green:   #34d399;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(56,189,248,0.2);
+      --glow:    rgba(56,189,248,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--dark);
+      color: var(--slate3);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--teal); }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--slate2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); background: var(--border); }
+
+    .nav-cta {
+      background: var(--teal) !important;
+      color: var(--dark) !important;
+      font-weight: 700 !important;
+      padding: 8px 18px !important;
+    }
+
+    .nav-cta:hover { background: var(--teal2) !important; }
+
+    /* ── SECTIONS ────────────────────────────────────────────────────────── */
+    section { padding: 96px 24px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      display: inline-block;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    h2 span { color: var(--teal); }
+
+    .section-sub {
+      font-size: 18px;
+      color: var(--slate2);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 56px;
+    }
+
+    /* ── HERO ────────────────────────────────────────────────────────────── */
+    #hero {
+      padding-top: 160px;
+      padding-bottom: 96px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    #hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-logo {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      line-height: 1;
+    }
+
+    .hero-logo span { color: var(--teal); }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 72px);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -2.5px;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      max-width: 820px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--slate2);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 44px;
+      font-weight: 400;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal);
+      color: var(--dark);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal2);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(56,189,248,0.3);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    /* Hero stats strip */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .stat-item { flex: none; }
+
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -1px;
+    }
+
+    .stat-num span { color: var(--teal); }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--slate);
+      margin-top: 2px;
+    }
+
+    /* ── PROBLEM ─────────────────────────────────────────────────────────── */
+    #problem { background: var(--dark3); }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .problem-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .problem-card:hover {
+      border-color: rgba(248,113,113,0.3);
+      transform: translateY(-2px);
+    }
+
+    .problem-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+
+    .problem-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .problem-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .problem-card p {
+      font-size: 15px;
+      color: var(--slate2);
+      line-height: 1.65;
+    }
+
+    /* ── SOLUTION ────────────────────────────────────────────────────────── */
+    #solution { background: var(--dark); }
+
+    .solution-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .solution-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .solution-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 60px rgba(56,189,248,0.08);
+    }
+
+    .solution-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--teal2));
+    }
+
+    .solution-card::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(56,189,248,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .solution-icon {
+      width: 52px; height: 52px;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 24px;
+    }
+
+    .solution-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .solution-card p {
+      font-size: 15px;
+      color: var(--slate2);
+      line-height: 1.7;
+    }
+
+    /* ── HOW IT WORKS ────────────────────────────────────────────────────── */
+    #how { background: var(--dark3); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 36px; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), var(--border2), transparent);
+    }
+
+    .step {
+      padding: 40px 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 72px; height: 72px;
+      background: var(--dark2);
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--teal);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .step-num::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow), transparent);
+    }
+
+    .step h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      font-size: 15px;
+      color: var(--slate2);
+      line-height: 1.65;
+    }
+
+    /* ── EQUIPMENT ───────────────────────────────────────────────────────── */
+    #equipment { background: var(--dark); }
+
+    .equipment-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .eq-badge {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      color: var(--slate3);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 100px;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .eq-badge:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--glow);
+    }
+
+    .eq-badge.more {
+      background: var(--glow);
+      border-color: var(--border2);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    /* ── PRICING ─────────────────────────────────────────────────────────── */
+    #pricing { background: var(--dark3); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 800px;
+    }
+
+    .pricing-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--teal);
+      background: linear-gradient(135deg, var(--dark2) 0%, rgba(56,189,248,0.04) 100%);
+    }
+
+    .pricing-card.featured::before {
+      content: 'Most Popular';
+      position: absolute;
+      top: 0; right: 0;
+      background: var(--teal);
+      color: var(--dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 6px 14px;
+      border-radius: 0 20px 0 12px;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+
+    .pricing-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .pricing-price {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .pricing-price sup {
+      font-size: 24px;
+      font-weight: 700;
+      vertical-align: top;
+      margin-top: 8px;
+      letter-spacing: 0;
+    }
+
+    .pricing-period {
+      font-size: 14px;
+      color: var(--slate);
+      margin-bottom: 32px;
+    }
+
+    .pricing-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 28px;
+    }
+
+    .pricing-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--slate2);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .pricing-feature::before {
+      content: '✓';
+      color: var(--teal);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .pricing-cta {
+      display: block;
+      text-align: center;
+      margin-top: 32px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .pricing-cta.solid {
+      background: var(--teal);
+      color: var(--dark);
+    }
+
+    .pricing-cta.solid:hover { background: var(--teal2); }
+
+    .pricing-cta.ghost {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--border);
+    }
+
+    .pricing-cta.ghost:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .pricing-enterprise {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--slate2);
+    }
+
+    .pricing-enterprise a {
+      color: var(--teal);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .pricing-enterprise a:hover { text-decoration: underline; }
+
+    /* ── SOCIAL PROOF ────────────────────────────────────────────────────── */
+    #proof { background: var(--dark); padding: 64px 24px; }
+
+    .proof-banner {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, var(--dark2), rgba(56,189,248,0.04));
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 48px 56px;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .proof-badge {
+      width: 80px; height: 80px;
+      background: var(--glow);
+      border: 2px solid var(--border2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .proof-content { flex: 1; min-width: 200px; }
+
+    .proof-content blockquote {
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.5;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .proof-meta {
+      font-size: 13px;
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proof-dot {
+      width: 4px; height: 4px;
+      background: var(--teal);
+      border-radius: 50%;
+    }
+
+    .proof-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    /* ── CONTACT ─────────────────────────────────────────────────────────── */
+    #contact { background: var(--dark3); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    .contact-info h2 { margin-bottom: 16px; }
+
+    .contact-benefit {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .contact-benefit-icon {
+      width: 40px; height: 40px;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .contact-benefit-text h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .contact-benefit-text p {
+      font-size: 14px;
+      color: var(--slate);
+      line-height: 1.5;
+    }
+
+    form {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate2);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    label .opt {
+      font-weight: 400;
+      color: var(--slate);
+      font-size: 12px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      color: var(--white);
+      font-family: inherit;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--slate);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.1);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .form-submit {
+      width: 100%;
+      background: var(--teal);
+      color: var(--dark);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 16px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .form-submit:hover {
+      background: var(--teal2);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(56,189,248,0.3);
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────────────────────── */
+    footer {
+      background: var(--dark3);
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate2);
+    }
+
+    .footer-brand strong { color: var(--white); }
+
+    .footer-brand strong span { color: var(--teal); }
+
+    .footer-tagline {
+      font-size: 13px;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-size: 14px;
+      color: var(--slate);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--teal); }
+
+    /* ── UTILITIES ───────────────────────────────────────────────────────── */
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin-left: auto; margin-right: auto; }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      section { padding: 72px 20px; }
+      .nav-links .nav-hide { display: none; }
+      .hero-stats { gap: 28px; }
+      .steps::before { display: none; }
+      .step { padding: 32px 16px; }
+      .proof-banner { padding: 32px 28px; }
+      form { padding: 28px 24px; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { letter-spacing: -1.5px; }
+      .hero-logo { letter-spacing: -1px; }
+      .cta-group { flex-direction: column; }
+      .btn-primary, .btn-outline { text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Certify<span>.</span></a>
+    <div class="nav-links">
+      <a href="#problem" class="nav-hide">The Problem</a>
+      <a href="#solution" class="nav-hide">Features</a>
+      <a href="#pricing" class="nav-hide">Pricing</a>
+      <a href="/demo" class="nav-hide">Live Demo</a>
+      <a href="#contact" class="nav-cta">Book a Demo →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Early Access — Now Live</div>
+    <div class="hero-logo">Certify<span>.</span></div>
+    <h1>Plant compliance.<br><em>Proved in seconds.</em></h1>
+    <p class="hero-sub">Digital LOLER &amp; PUWER inspection records for construction hire companies and Tier 1 contractors. No paperwork. No excuses.</p>
+    <div class="cta-group">
+      <a href="#contact" class="btn-primary">Book a demo →</a>
+      <a href="/demo" class="btn-outline">See it live →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">20<span>+</span></div>
+        <div class="stat-label">Equipment types covered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">60<span>s</span></div>
+        <div class="stat-label">Average check time</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3<span>-page</span></div>
+        <div class="stat-label">Instant PDF reports</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0<span></span></div>
+        <div class="stat-label">Paperwork required</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROBLEM ──────────────────────────────────────────────────────────── -->
+<section id="problem">
+  <div class="container">
+    <div class="fade-in text-center">
+      <div class="section-label">The Problem</div>
+      <h2>The old way is <span>broken</span></h2>
+      <p class="section-sub">Paper-based inspection records are a liability waiting to happen. Every missed check is a potential prosecution.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card fade-in">
+        <span class="problem-icon">📋</span>
+        <h3>Records get lost</h3>
+        <p>Paper logbooks are damaged on site, misplaced between plant moves, or simply never completed. When an HSE inspector arrives, there's nothing to show.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <span class="problem-icon">⏰</span>
+        <h3>Cert dates are missed</h3>
+        <p>Thorough examination deadlines slip through the cracks. Plant stays on hire past certificate expiry — unknowingly breaking the law every day it operates.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <span class="problem-icon">⚠️</span>
+        <h3>Faults reach site</h3>
+        <p>Failed inspections go unreported or unactioned. The defective asset stays in service. When something goes wrong, the liability trail leads straight back to you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SOLUTION ─────────────────────────────────────────────────────────── -->
+<section id="solution">
+  <div class="container">
+    <div class="fade-in text-center">
+      <div class="section-label">The Solution</div>
+      <h2>Certify <span>changes that</span></h2>
+      <p class="section-sub">A digital inspection platform built for how construction actually works — fast, mobile-first, and audit-ready from day one.</p>
+    </div>
+    <div class="solution-grid">
+      <div class="solution-card fade-in">
+        <div class="solution-icon">📱</div>
+        <h3>Mobile QR check flow</h3>
+        <p>Operatives scan the QR code on any asset, complete the guided checklist, and sign off with their finger. The full check takes under 60 seconds. No app to install. Works on any smartphone.</p>
+      </div>
+      <div class="solution-card fade-in">
+        <div class="solution-icon">📄</div>
+        <h3>Instant PDF compliance reports</h3>
+        <p>Three-page branded compliance reports generated on demand — covering asset info, daily inspection history, and thorough examination log. Ready for audits, clients, or HSE requests in seconds.</p>
+      </div>
+      <div class="solution-card fade-in">
+        <div class="solution-icon">🔔</div>
+        <h3>Automatic fault alerts</h3>
+        <p>The moment a failed check is submitted, an email fires automatically to the hire company's maintenance contact. No chasing operatives. No delays. The right person knows immediately.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="container">
+    <div class="fade-in text-center">
+      <div class="section-label">How It Works</div>
+      <h2>Up and running in <span>one afternoon</span></h2>
+      <p class="section-sub">No integrations, no IT department, no six-week onboarding. You're live before the meeting's over.</p>
+    </div>
+    <div class="steps fade-in">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Register your plant assets</h3>
+        <p>Add your equipment — 20 LOLER and PUWER types supported out of the box, from Tower Cranes to Chain Slings. Takes minutes per asset.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Print and stick QR codes</h3>
+        <p>Generate weatherproof QR code cards from Certify and fix them to the equipment. Each one links directly to that asset's check form.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Operatives scan and sign off</h3>
+        <p>Every shift starts with a scan. Operatives complete the checklist and sign on their phone. You have a timestamped, digital audit trail from day one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EQUIPMENT ─────────────────────────────────────────────────────────── -->
+<section id="equipment">
+  <div class="container">
+    <div class="fade-in text-center">
+      <div class="section-label">Equipment Covered</div>
+      <h2>Built for <span>construction</span> — not spreadsheets</h2>
+      <p class="section-sub">Certify ships with LOLER and PUWER checklists pre-loaded for the equipment types that actually appear on UK construction sites.</p>
+    </div>
+    <div class="equipment-grid fade-in">
+      <span class="eq-badge">🏗 Tower Crane</span>
+      <span class="eq-badge">🚡 Alimak Hoist</span>
+      <span class="eq-badge">🏢 Mast Climber (MCWP)</span>
+      <span class="eq-badge">🛗 Passenger Hoist</span>
+      <span class="eq-badge">🚜 Telehandler</span>
+      <span class="eq-badge">🏋 Mobile Crane</span>
+      <span class="eq-badge">⛓ Chain Sling</span>
+      <span class="eq-badge">🪢 Wire Rope Sling</span>
+      <span class="eq-badge">🕸 Web Sling</span>
+      <span class="eq-badge">🔘 Round Sling</span>
+      <span class="eq-badge">🔩 Shackle</span>
+      <span class="eq-badge">🔗 Eyebolt</span>
+      <span class="eq-badge">🦺 MEWP / Cherry Picker</span>
+      <span class="eq-badge">🪝 Chain Hoist / Block</span>
+      <span class="eq-badge">🚛 Forklift Truck</span>
+      <span class="eq-badge">🦾 Overhead / Gantry Crane</span>
+      <span class="eq-badge">⛏ Excavator / 360°</span>
+      <span class="eq-badge">🚧 Site Dumper</span>
+      <span class="eq-badge">💡 Lighting Tower</span>
+      <span class="eq-badge">🔋 BESS / Battery Storage</span>
+      <span class="eq-badge more">+ More added on request</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ───────────────────────────────────────────────────────────── -->
+<section id="pricing">
+  <div class="container">
+    <div class="fade-in text-center">
+      <div class="section-label">Pricing</div>
+      <h2>Simple, <span>transparent</span> pricing</h2>
+      <p class="section-sub">No per-inspection fees. No surprise charges. Pay monthly, cancel anytime.</p>
+    </div>
+    <div class="pricing-grid fade-in">
+      <div class="pricing-card">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price"><sup>£</sup>75</div>
+        <div class="pricing-period">per month, billed monthly</div>
+        <div class="pricing-divider"></div>
+        <div class="pricing-feature">Up to 50 assets</div>
+        <div class="pricing-feature">Unlimited daily checks</div>
+        <div class="pricing-feature">Instant PDF compliance reports</div>
+        <div class="pricing-feature">Automatic fault email alerts</div>
+        <div class="pricing-feature">QR code generation &amp; printing</div>
+        <div class="pricing-feature">Hire company management</div>
+        <div class="pricing-feature">Mobile check flow (no app needed)</div>
+        <a href="#contact" class="pricing-cta ghost">Get started →</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-name">Professional</div>
+        <div class="pricing-price"><sup>£</sup>250</div>
+        <div class="pricing-period">per month, billed monthly</div>
+        <div class="pricing-divider"></div>
+        <div class="pricing-feature">Up to 200 assets</div>
+        <div class="pricing-feature">Everything in Starter</div>
+        <div class="pricing-feature">Multi-site management</div>
+        <div class="pricing-feature">Bulk asset CSV import</div>
+        <div class="pricing-feature">Custom checklists per hire company</div>
+        <div class="pricing-feature">Weekly inspection tracking</div>
+        <div class="pricing-feature">Weekly compliance digest email</div>
+        <a href="#contact" class="pricing-cta solid">Get started →</a>
+      </div>
+    </div>
+    <p class="pricing-enterprise">Need more than 200 assets or a custom setup? <a href="#contact">Enterprise — get in touch.</a></p>
+  </div>
+</section>
+
+<!-- ── SOCIAL PROOF ──────────────────────────────────────────────────────── -->
+<section id="proof">
+  <div class="proof-banner fade-in">
+    <div class="proof-badge">🏗</div>
+    <div class="proof-content">
+      <blockquote>"Built with input from Tier 1 contractors and specialist hire companies. Currently in early access — shaping the product alongside the teams who need it most."</blockquote>
+      <div class="proof-meta">
+        <span>Certify. Early Access Programme</span>
+        <div class="proof-dot"></div>
+        <span>UK Construction</span>
+        <div class="proof-dot"></div>
+        <span class="proof-tag">🔒 LOLER &amp; PUWER Compliant</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ───────────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info fade-in">
+        <div class="section-label">Book a Demo</div>
+        <h2>See Certify in <span>your hands</span></h2>
+        <p class="section-sub" style="margin-bottom: 40px;">We'll walk you through the full platform — from asset registration to the first QR scan — and answer every question you have.</p>
+
+        <div class="contact-benefit">
+          <div class="contact-benefit-icon">⚡</div>
+          <div class="contact-benefit-text">
+            <h4>30-minute live walkthrough</h4>
+            <p>See the full check flow, PDF reports, and fault alerts in a real working environment.</p>
+          </div>
+        </div>
+
+        <div class="contact-benefit">
+          <div class="contact-benefit-icon">🎯</div>
+          <div class="contact-benefit-text">
+            <h4>Tailored to your operation</h4>
+            <p>We configure the demo with your equipment types and hire company structure before the call.</p>
+          </div>
+        </div>
+
+        <div class="contact-benefit">
+          <div class="contact-benefit-icon">🚀</div>
+          <div class="contact-benefit-text">
+            <h4>Same-week go-live</h4>
+            <p>If it's a fit, we can have your first assets registered and QR codes printed within the week.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-in">
+        <form action="mailto:tom.carter@ampd.energy" method="POST" enctype="text/plain">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="Name" placeholder="Tom Carter" required />
+            </div>
+            <div class="form-group">
+              <label for="company">Company</label>
+              <input type="text" id="company" name="Company" placeholder="Acme Construction" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="Email" placeholder="tom@acme.co.uk" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone <span class="opt">(optional)</span></label>
+              <input type="tel" id="phone" name="Phone" placeholder="07700 900000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="message">Message <span class="opt">(optional)</span></label>
+            <textarea id="message" name="Message" placeholder="Tell us about your operation — number of assets, equipment types, sites..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Request a demo →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">
+        <strong>Certify<span>.</span></strong> by <strong>Joule<span>.</span></strong>
+      </div>
+      <div class="footer-tagline">Making compliance effortless.</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://certify.getjoule.co.uk">certify.getjoule.co.uk</a>
+      <a href="https://getjoule.co.uk">getjoule.co.uk</a>
+      <a href="/demo">Live Demo</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Intersection observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Stagger children if needed
+        const children = entry.target.querySelectorAll('.problem-card, .solution-card, .step, .pricing-card');
+        children.forEach((child, i) => {
+          setTimeout(() => child.classList.add('visible'), i * 120);
+        });
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Also make inner cards fade-in-able
+  document.querySelectorAll('.problem-card, .solution-card, .step, .pricing-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  });
+
+  document.querySelectorAll('.fade-in').forEach(el => {
+    el.addEventListener('transitionend', () => {
+      el.querySelectorAll('.problem-card, .solution-card, .step, .pricing-card').forEach(child => {
+        child.style.opacity = '';
+        child.style.transform = '';
+      });
+    }, { once: true });
+  });
+</script>
+
+</body>
+</html>
